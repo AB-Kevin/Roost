@@ -1,0 +1,6 @@
+/* Zilla Slab and Karla, both under the SIL Open Font License. See the license files beside this one. */
+@font-face{font-family:'Zilla Slab';font-weight:600;font-display:swap;src:url(zilla-slab-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Zilla Slab';font-weight:700;font-display:swap;src:url(zilla-slab-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:Karla;font-weight:400;font-display:swap;src:url(karla-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Karla;font-weight:600;font-display:swap;src:url(karla-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:Karla;font-weight:700;font-display:swap;src:url(karla-latin-700-normal.woff2) format('woff2')}

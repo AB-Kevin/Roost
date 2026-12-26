@@ -1,0 +1,38 @@
+plugins { id 'com.android.application' }
+
+// The release build passes these in. Without a signing key the app is signed with a throwaway debug key.
+def keyFile = System.getenv('ROOST_KEYSTORE')
+def keyPassword_ = System.getenv('ROOST_KEYSTORE_PASSWORD')
+
+android {
+    namespace 'app.roost.cardgame'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'app.roost.cardgame'
+        minSdk 26
+        targetSdk 35
+        versionCode((System.getenv('ROOST_VERSION_CODE') ?: '1').toInteger())
+        versionName(System.getenv('ROOST_VERSION') ?: 'dev')
+    }
+    signingConfigs {
+        if (keyFile) release {
+            storeFile file(keyFile)
+            storePassword keyPassword_
+            keyAlias 'roost'
+            keyPassword keyPassword_
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig keyFile ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+    // The game itself is the web folder at the top of the project: there is only one copy of it.
+    sourceSets { main { assets.srcDirs = ['../../web'] } }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "Roost: a bidding card game",
+  "short_name": "Roost",
+  "description": "A four-player bidding and trick-taking card game with computer players, a coach and house rules.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#2f5c88",
+  "theme_color": "#2f5c88",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
