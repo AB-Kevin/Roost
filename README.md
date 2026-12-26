@@ -32,15 +32,28 @@ Games and settings are saved on your own device.
 | `test/` | Plays thousands of rounds and checks the rules after each one. |
 | `docs/online-play.md` | Plans for playing with friends online. |
 
-There's nothing to build for the website. To try it on your computer, run `npx serve web` and open the address it shows. To run the tests, use `node test/rules.test.js` (it takes several minutes) and `node test/coach.test.js`.
+There's nothing to build for the website. To try it on your computer, run `npm start` and open the address it shows. To run the tests, use `npm test`. It takes about ten minutes.
 
 ## Setting up the project on GitHub
 
-1. **Website:** in Settings > Pages, set the source to **GitHub Actions**. Every push to `main` then updates the site.
-2. **Signing key for Android:** run `scripts\make-signing-key.ps1` once and follow what it says. Back up the key: phones only accept updates signed with the same one.
-3. **Release:** push a tag such as `v1.0.0`. GitHub builds the Android app and adds it to Releases.
+You only need to do this once.
 
-To test the Android app before a release, open the `android` folder in Android Studio, or run the Release workflow by hand from the Actions tab.
+1. **Website:** in Settings > Pages, set the source to **GitHub Actions**. Every push to `main` then updates the site.
+2. **Signing key for Android:** run `powershell -ExecutionPolicy Bypass -File scripts\make-signing-key.ps1` and follow what it says. Back up the key: phones only accept updates signed with the same one.
+
+## Making a release
+
+Commit your changes first, then run one of these in the project folder:
+
+```
+npm version 1.0.0     # an exact version
+npm version patch     # 1.0.0 to 1.0.1, for fixes
+npm version minor     # 1.0.0 to 1.1.0, for new features
+```
+
+That sets the version, tags it and pushes it. GitHub then builds the Android app and adds it to Releases, which takes a few minutes. Nothing is published to npm.
+
+To build the Android app without releasing it, open Actions > Release > Run workflow on GitHub, and download **Roost** from the finished run.
 
 ## Not connected with Hasbro
 

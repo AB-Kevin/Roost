@@ -228,7 +228,7 @@ const BIRD = '<path d="M57 78l-3 15M67 78l1 15M46 93h12M61 93h12" stroke="#13263
 $('logo').innerHTML = '<circle cx="50" cy="50" r="50" fill="#dbe7f2"/><g transform="translate(9 7) scale(.82)">' + BIRD + '</g>';
 
 const DEF = { partners: 'set', target: 1000, spread: false, spreadBy: 1000, mustTake: false, scoreBid: false, partnerTrump: true, openKitty: false, kittySeconds: 7, check: 'take', moon: 'before', colors: { ...CLASSIC }, look: { table: 'gingham', face: 'solid', back: 'navy' }, birdRank: 'mid', lastHand: 20, kittyTo: 'bidder', shortDeck: false, redeal: { on: true, points: 5, high: 12, join: 'or' },
-  levels: [0, 5, 5, 5], styles: [0, 3, 3, 3], speed: 850, count: false, names: ['You', 'Amos', 'Ruth', 'Esther'] };
+  levels: [0, 5, 5, 5], styles: [0, 3, 3, 3], speed: 850, count: false, names: ['You', 'Jimmy', 'Sally', 'Clarence'] };
 const KEY = 'roost-1', OLD_KEY = 'community-rook-1';
 let set = { ...DEF }, g, amount, picks = [], color = null, callStep = false, callTab = null, called = null, setup = false, one = null, moonAsk = false, peek = null, tip = null, note = '', train = null, adv = null, advKey = '', plan = null, hold = false, timer, fresh = null, drag = null, swallow = false;
 
@@ -249,7 +249,7 @@ const RULES = ['partners', 'target', 'spread', 'spreadBy', 'mustTake', 'scoreBid
 const rules = () => JSON.parse(JSON.stringify(Object.fromEntries(RULES.map(k => [k, set[k]]))));
 const started = () => g.phase !== 'gameOver' && (g.round > 1 || g.bids.length > 0);
 const does = (i, a, b) => `${nm(i)} ${isYou(i) ? a : b}`;
-const state = () => ({ g, set, train, v: 2 });
+const state = () => ({ g, set, train, v: 3 });
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state())); } catch {} window.claude?.hot?.snapshot?.(state); };
 
 function card(c, o = {}) {
@@ -795,6 +795,8 @@ function boot(d) {
     const { level, ...old } = d.set, one = { easy: 3, hard: 5 }[level] || level;      // older saves had one level for everyone
     set = { ...DEF, ...(one ? { levels: [0, one, one, one] } : {}), ...old, redeal: { ...DEF.redeal, ...old.redeal }, colors: { ...CLASSIC, ...old.colors }, look: { ...DEF.look, ...old.look } };
     if (!d.v) set.partnerTrump = true;                    // on by default since version 2
+    // Version 3 has new names for the computer players. Names that someone chose are left alone.
+    if (!(d.v >= 3)) set.names = set.names.map((n, i) => n === ['', 'Amos', 'Ruth', 'Esther'][i] ? DEF.names[i] : n);
   }
   train = d?.train || null;
   g = d?.g || E.newGame(rules(), 3);

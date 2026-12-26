@@ -1,0 +1,13 @@
+{
+  "name": "roost",
+  "version": "0.9.0",
+  "private": true,
+  "description": "A bidding card game for four.",
+  "license": "MIT",
+  "scripts": {
+    "start": "npx --yes serve web",
+    "test": "node test/coach.test.js && node test/rules.test.js",
+    "preversion": "node test/coach.test.js 10",
+    "postversion": "git push --follow-tags"
+  }
+}
