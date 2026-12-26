@@ -53,7 +53,7 @@ npm version minor     # 1.0.0 to 1.1.0, for new features
 
 That sets the version, tags it and pushes it. GitHub then builds the Android app and adds it to Releases, which takes a few minutes. Nothing is published to npm.
 
-To build the Android app without releasing it, open Actions > Release > Run workflow on GitHub, and download **Roost** from the finished run.
+To build the Android app without releasing it, open Actions > Release > Run workflow on GitHub, and download **Roost.apk** from the finished run.
 
 ## Not connected with Hasbro
 
