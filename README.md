@@ -1,5 +1,7 @@
 # Roost
 
+**[Play it in your browser](https://ab-kevin.github.io/Roost/)**
+
 A bidding card game for four, played with four colors of cards and one wild Bird. Play against computer players that range from beginner to expert, with your own house rules.
 
 - Set partners, or call a card and find out who your partner is as you play
@@ -12,7 +14,7 @@ It's free, has no ads, collects nothing, and works without a connection.
 
 ## Get it
 
-- **In a browser:** open the website linked at the top of this page on GitHub.
+- **In a browser:** open [ab-kevin.github.io/Roost](https://ab-kevin.github.io/Roost/).
 - **Windows and Mac:** open the website in Chrome or Edge and choose Install from the address bar. In Safari on a Mac, choose File, then Add to Dock.
 - **Android:** download `Roost.apk` from [Releases](../../releases/latest) and open it. Your phone will ask you to allow installs from your browser.
 - **iPhone and iPad:** open the website in Safari, tap Share, then Add to Home Screen.
