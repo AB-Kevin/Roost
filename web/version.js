@@ -1,2 +1,2 @@
 // Written by "npm version". Don't change it by hand.
-window.ROOST_VERSION = '1.1.1';
+window.ROOST_VERSION = '1.1.2';
