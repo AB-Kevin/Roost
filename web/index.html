@@ -814,6 +814,7 @@ $('dSet').addEventListener('input', e => {
   // A bot with a new name or level holds its cards differently, so what others noticed about it no longer counts.
   if (!net) for (const i of [1, 2, 3]) {
     if (g.reads && (was.names[i] !== set.names[i] || was.levels[i] !== set.levels[i])) g.reads[i] = null;
+    if (g.sly && (was.names[i] !== set.names[i] || was.levels[i] !== set.levels[i])) g.sly[i] = [0, 0];
     g.hands[i] = E.tidy(g.hands[i], E.habit(plain(i), set.levels[i]));
   }
   if (net && !inGame()) { save(); return; }

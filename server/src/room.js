@@ -285,7 +285,7 @@ export class Room {
       // The bidder is holding the kitty, so they may be told which cards it was.
       if (g.phase === 'kitty' && s.g.high.seat === seat) g.kitty = s.g.kitty.slice();
     } else if (s.g && me.watch && s.watching) g = JSON.parse(JSON.stringify(s.g));
-    if (g) delete g.reads;
+    if (g) { delete g.reads; delete g.sly; }
     return {
       t: 'state', n: s.n, you: { id, seat: seat < 0 ? null : seat, host: s.host === id, watch: !!me.watch, name: me.name },
       room: {

@@ -141,3 +141,5 @@ runCall(25,[3,3,3,3]);runCall(15,[3,3,3,3],{spread:true});runCall(1,[5,5,5,5]);r
  A.equal(R.longColor(['r5','r6','r7','r8','r9','k1','k14','k13','y1','g1'],R.DEFAULTS),'r');A.equal(R.longColor(['r5','r9','r10','k1','k14','k13','y5'],{...R.DEFAULTS,shortDeck:true}),'k');
  let asks=0,n=0,made=0;for(let i=0;i<400;i++){let g=R.newGame({...o,shortDeck:i%4===0},i%4);while(g.turn!==null)g=R.act(g,g.turn,R.bot(R.view(g,g.turn),3));if(g.result){n++;if(g.asked){asks++;made+=g.result.made}}}console.log('partner calls trump',asks,'times in',n,'rounds, made',made)}
 run(30,[3,3]);run(1,[5,5]);console.log('all rules pass')
+
+require('./lead.test.js');

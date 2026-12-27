@@ -32,7 +32,7 @@ function checkSecrets(r, id, seat) {
   for (const c of sent) ok(known.has(c.slice(1, -1)), `seat ${seat} was told about ${c} during ${full.phase}`);
   ok(v.hands.every((h, i) => i === seat || h === null), 'other hands are never sent');
   if (full.phase === 'redeal') ok(v.turn === seat ? full.turn === seat : v.turn === null, 'a poor hand stays private');
-  ok(!('reads' in v) && !('asking' in v), 'inner workings stay on the server');
+  ok(!('reads' in v) && !('sly' in v) && !('asking' in v), 'inner workings stay on the server');
 }
 
 function playOut(r, ids, rounds) {

@@ -118,7 +118,7 @@
     const again = g.phase === 'thrownIn';                 // a redeal: same dealer, same round
     const d = shuffle(deckOf(g.cfg).slice(), rnd), H = handSize(g.cfg), dealer = again ? g.dealer : next(g.dealer);
     const n = {
-      cfg: g.cfg, scores: g.scores, history: g.history, round: g.round + (again ? 0 : 1), dealer, reads: g.reads || null,
+      cfg: g.cfg, scores: g.scores, history: g.history, round: g.round + (again ? 0 : 1), dealer, reads: g.reads || null, sly: g.sly || null,
       phase: 'bid', turn: next(dealer),
       hands: [0, 1, 2, 3].map(i => d.slice(i * H, i * H + H)),
       kitty: d.slice(4 * H),
@@ -282,7 +282,7 @@
   }
 
   function finish(g) {
-    learn(g);
+    learn(g); learnLead(g);
     const got = taken(g), team = teams(g), b = team[g.high.seat], made = g.moon ? g.tricks.every(k => team[k.winner] === b) && (!g.claim || team[g.claim.seat] === b) : got[b] >= g.high.amount;
     const bidders = g.moon ? (made ? MOON : -MOON) : made ? (g.cfg.scoreBid ? g.high.amount : got[b]) : -g.high.amount, others = got[1 - b], alone = isCall(g) && partner(g) === g.high.seat;
     // Call partner: the bidder scores in full, the partner half, and the others split what they took.
@@ -405,6 +405,28 @@
     });
   }
 
+  /* ---------- does a low trump lead mean the bidder lacks the 1? ----------
+     Some players with the 1 lead it at once, and some lead low to draw it out. Every card is known
+     after a round, so everyone can remember which kind each player is: [led it, held it back]. */
+  const firstTrump = (g, seat) => { const k = [...g.tricks.map(t => t.plays), g.trick].find(t => t.length && t[0].seat === seat && suit(t[0].card, g.trump) === g.trump); return k ? k[0].card : null; };
+  function learnLead(g) {
+    const s = g.high.seat, one = g.trump + '1', c = firstTrump(g, s), had = playsBy(g, s).some(p => p.card === one) || !!(g.claim && g.claim.hands[s].includes(one));
+    if (!c || !had) return;
+    g.sly = (g.sly || [0, 1, 2, 3].map(() => [0, 0])).map((x, i) => i === s ? [x[0] + (c === one), x[1] + (c !== one)] : x);
+  }
+  // The chance that the bidder holds the trump 1, for someone who has not seen it. Null if that says nothing useful.
+  const HAS_ONE = .8;                                     // bid winners held it in 81% of test rounds
+  function bidderHasOne(v) {
+    const b = v.high.seat, one = v.trump + '1';
+    if (b === v.me || v.asked || v.called === one) return null;
+    const c = firstTrump(v, b);
+    if (!c) return HAS_ONE;
+    const [led, held] = (v.sly && v.sly[b]) || [0, 0], back = (held + 1) / (led + held + 3), low = rank(c, v.cfg) < 11;
+    // Without the 1, a low lead and a high one are about as likely. Holding it back, most lead low.
+    const has = HAS_ONE * back * (low ? .8 : .2), not = (1 - HAS_ONE) * (low ? .45 : .55);
+    return has / (has + not);
+  }
+
   // Everything one player is allowed to see. Send this, never the full state, to a player.
   function view(g, seat) {
     const v = JSON.parse(JSON.stringify(g)), open = ['roundOver', 'gameOver'].includes(g.phase);
@@ -489,7 +511,9 @@
   // and a partner with a better hand can still take the bid without paying more for it.
   // nerve: how far above a hand's usual points they will go. Bidding 6 to 10 higher won them about
   // 8 points a round in tests, though they go down a little more often.
-  const TUNE = { open: 15, take: 10, sure: 1, firm: 3, flead: 2, pull: 2, fullHigh: 1, shortHigh: 2.5, keep: 1, nerve: 8, cover: 1, tell: 1, high: 1, big: 1, lead: 1, risk: .45 };
+  // heavy: how much more trump the player who named it is imagined to hold. one: guess who has the trump 1.
+  // up: go higher readily on a hand that is still open. Together they won 3 to 4 points a round over the bots before them.
+  const TUNE = { open: 15, take: 10, sure: 1, firm: 3, flead: 2, pull: 2, fullHigh: 1, shortHigh: 2.5, keep: 1, nerve: 8, cover: 1, tell: 1, high: 1, big: 1, lead: 1, risk: .45, one: 1, heavy: 5, up: 2 };
   function bidFor(v, worth, level) {
     const lo = minBid(v), usual = usualBid(v), five = n => Math.min(maxBid(v), Math.floor(n / 5) * 5);
     const mate = !isCall(v) && v.high && v.high.seat === (v.me + 2) % 4, cap = five(mate ? worth - 15 : worth);
@@ -724,6 +748,8 @@
     const need = v.counts.map((n, i) => i === me ? 0 : i === v.sits ? v.laidCount : n), away = v.sits === null || v.sits === undefined ? null : v.sits;
     // In an open kitty everyone saw five cards go to the bidder: they are in that hand or thrown out.
     const laidOpen = new Set(v.kitty || []);
+    const strong = v.asked ? (bidder + 2) % 4 : bidder;
+    const one = T + '1', chance = TUNE.one && pool.includes(one) && !out[bidder].has(T) && !laidOpen.has(one) ? bidderHasOne(v) : null;
     for (let tries = 0; tries < 8; tries++) {
       const solo = rnd() < .1 || tries > 5;               // now and then a bidder calls their own card
       const hands = [[], [], [], []], bin = [], room = need.slice();
@@ -736,7 +762,8 @@
         const cut = [...forced, ...left.filter(c => c !== v.called && !forced.includes(c)).slice(0, 12).sort(() => rnd() - .5)].slice(0, away === null ? 5 : 6);
         bin.push(...cut); left = shuffle(left.filter(c => !cut.includes(c)), rnd);
       }
-      const may = (i, c) => !out[i].has(suit(c, T)) && !(c === v.called && i === bidder && !solo) && !(i !== bidder && laidOpen.has(c));
+      const holds = chance === null || tries > 5 ? null : rnd() < chance;
+      const may = (i, c) => !(holds !== null && c === one && (i === bidder) !== holds) && !out[i].has(suit(c, T)) && !(c === v.called && i === bidder && !solo) && !(i !== bidder && laidOpen.has(c));
       const can = c => [0, 1, 2, 3].filter(i => need[i] && may(i, c));
       left.sort((a, b) => can(a).length - can(b).length);
       let good = true;
@@ -746,8 +773,10 @@
           if (tries < 7) { good = false; break; }
           opts = [0, 1, 2, 3].filter(i => room[i]);
         }
-        let r = rnd() * opts.reduce((t, i) => t + room[i], 0), s = opts[0];
-        for (const i of opts) { r -= room[i]; if (r <= 0) { s = i; break; } }
+        // Whoever named trump has more of it than an even share.
+        const pull = i => room[i] * (i === strong && suit(c, T) === T ? TUNE.heavy : 1);
+        let r = rnd() * opts.reduce((t, i) => t + pull(i), 0), s = opts[0];
+        for (const i of opts) { r -= pull(i); if (r <= 0) { s = i; break; } }
         hands[s].push(c); room[s]--;
       }
       if (good) { if (away !== null) hands[away] = []; hands[me] = v.hands[me].slice(); const w = { hands, bin: v.discards || bin }; w.team = worldSides(v, w); return w; }
@@ -909,7 +938,9 @@
     // A lower card that is just as sure to take the hand is always a fair choice.
     const alsoTakes = c => v.trick.length && winning([...v.trick, { seat: v.me, card: c }], T, v.cfg).seat === v.me && exposed(v, c, worlds) < .08;
     for (const c of list) if (c !== from) {
-      const need = wouldTake && !alsoTakes(c) ? TUNE.firm : topLead ? TUNE.flead : TUNE.sure;
+      // Going higher on a hand that is still open is not passing it up.
+      const higher = TUNE.up && c !== 'bird' && wouldTake && suit(c, T) === suit(from, T) && rank(c, v.cfg) > rank(from, v.cfg);
+      const need = higher && TUNE.up > 1 ? .3 : wouldTake && !higher && !alsoTakes(c) ? TUNE.firm : topLead ? TUNE.flead : TUNE.sure;
        const d = gap(c, from); if (d.by > need * d.err && d.by > best) { best = d.by; card = c; } }
     return { card, ok, stats, gap, deals: worlds.length };
   }
