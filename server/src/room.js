@@ -123,6 +123,7 @@ export class Room {
         if (msg.on && seat >= 0) { if (s.g) no('Leave your seat first'); s.seats[seat] = null; }
         me.watch = !!msg.on;
         if (me.watch && s.g) me.saw = this.dealId();
+        if (s.nextAt === null) this.plan(now);
         return true;
       }
       case 'leave': {
@@ -252,8 +253,15 @@ export class Room {
   plan(now) {
     const s = this.s, g = s.g;
     s.nextAt = null;
-    if (!g || g.turn === null || s.peek !== null || !this.isBot(g.turn)) return;
-    if (!s.seats.some(x => x && x.id && s.people[x.id]?.on)) return;           // nobody is here, so wait
+    if (!g || s.peek !== null) return;
+    const players = s.seats.some(x => x && x.id && s.people[x.id]?.on);
+    if (!players && !(s.watching && Object.values(s.people).some(p => p.on && p.watch))) return;   // nobody is here, so wait
+    if (g.turn === null) {
+      // With only spectators here, nobody can press Next round, so it comes by itself once they have had time to look.
+      if (!players && g.phase !== 'gameOver') s.nextAt = now + (g.phase === 'roundOver' ? 15000 : 5000);
+      return;
+    }
+    if (!this.isBot(g.turn)) return;
     let wait = 1300;
     if (g.phase === 'redeal') wait = 700;
     if (g.phase === 'play' && s.last?.type === 'play') wait = 1500 + (g.trick.length ? 0 : 1500);
@@ -266,6 +274,7 @@ export class Room {
     if (s.nextAt === null || now < s.nextAt - 20) return false;
     s.nextAt = null;
     const seat = s.g?.turn;
+    if (seat === null && s.g.phase !== 'gameOver') { this.apply(0, { type: 'nextRound' }, now); return true; }
     if (seat === null || seat === undefined || !this.isBot(seat)) return false;
     const x = s.seats[seat] || {};
     this.apply(seat, E.bot(E.view(s.g, seat), x.level || 4, Math.random, x.style || 3), now);

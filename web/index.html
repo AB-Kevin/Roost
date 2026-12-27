@@ -30,7 +30,8 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 body{display:flex;flex-direction:column}#update,#bar{width:100%;flex:none}#app{flex:1 0 auto;width:100%;display:grid;grid-template-rows:auto 1fr auto auto;max-width:1060px;margin:auto;padding:0 16px}
 header{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;padding:10px 0}
 @media(max-width:480px){header h1 span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}nav button{padding:0 7px}}
-header h1{font-size:24px;display:flex;align-items:center;gap:8px;white-space:nowrap}header h1 svg{width:34px;height:34px}
+header h1{font-size:24px;white-space:nowrap}#bAbout{display:flex;align-items:center;gap:8px;min-height:44px;padding:0;border:0;background:none;font:inherit}#dAbout dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:0}#dAbout dt{font-weight:600}#dAbout dd{margin:0}#dAbout .acts{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}#dAbout a.btn{text-decoration:none;display:inline-flex;align-items:center}
+header h1 svg{width:34px;height:34px}
 nav{margin-left:auto;display:flex;gap:2px}
 nav button{min-height:44px;padding:0 10px;border:0;background:none;color:#fff;font-weight:600;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#ffffff66}
 #scores{flex:1 1 100%;display:grid;grid-template-columns:1fr 1fr;gap:16px}
@@ -46,7 +47,7 @@ nav button{min-height:44px;padding:0 10px;border:0;background:none;color:#fff;fo
 <div id="bar" hidden></div>
 <div id="app">
 <header>
-  <h1><svg id="logo" viewBox="0 0 100 100" aria-hidden="true"></svg><span>Roost</span></h1>
+  <h1><button id="bAbout" aria-label="About Roost"><svg id="logo" viewBox="0 0 100 100" aria-hidden="true"></svg><span>Roost</span></button></h1>
   <nav><button id="bSheet">Scores</button><button id="bRules">Rules</button><button id="bLearn">Learn</button><button id="bOnline" hidden>Online</button><button id="bSet">Settings</button></nav>
   <div id="scores"></div>
 </header>
@@ -187,6 +188,11 @@ summary{min-height:44px;padding-top:10px;cursor:pointer;font-weight:600}.scroll{
 <div id="rules"></div>
 <form method="dialog"><button class="btn go">Back to the table</button></form></dialog>
 <dialog id="dRoom" aria-labelledby="hO"><h2 id="hO"></h2><div id="room"></div></dialog>
+<dialog id="dAbout" aria-labelledby="hA"><h2 id="hA">About Roost</h2><dl id="abFacts"></dl>
+<div class="acts"><button class="btn go" id="bUpdate" type="button">Check for updates</button><a class="btn" id="bMail">Send feedback</a></div><p id="abSay" role="status"></p>
+<p class="note">Feedback opens your email. You can also write to <span id="abMail" style="user-select:all"></span>.</p>
+<p class="note">Roost is a free, open-source game. It is not made by, endorsed by or connected with Hasbro, Inc. ROOK is a registered trademark of Hasbro, Inc.</p>
+<form method="dialog"><button class="btn go">Close</button></form></dialog>
 <dialog id="dSet" aria-labelledby="hT"><h2 id="hT">Settings</h2>
 <h3>Game rules</h3><p class="note" id="gNote"></p>
 <div class="row" style="justify-content:start"><button class="btn" id="bNew" type="button"></button></div>
@@ -221,11 +227,13 @@ summary{min-height:44px;padding-top:10px;cursor:pointer;font-weight:600}.scroll{
 <label for="sN0">Your name</label><input type="text" id="sN0" maxlength="14">
 <label for="sSpeed">Speed</label><select id="sSpeed"><option value="1500">Slow</option><option value="850">Normal</option><option value="350">Fast</option></select>
 <label for="sCount">Show points taken during play</label><input type="checkbox" id="sCount"></div>
+<h3>About Roost</h3><p class="note">The version, updates and feedback.</p><button class="btn" id="bAbout2" type="button">About Roost</button>
 <form method="dialog"><button class="btn go">Done</button></form></dialog>
 
 <script src="engine.js"></script>
 <script src="coach.js"></script>
 <script src="server.js"></script>
+<script src="version.js"></script>
 <script src="online.js"></script>
 <script>
 {
@@ -722,6 +730,7 @@ document.addEventListener('click', e => {
     bSet() { setup = !started(); fill(); $('dSet').showModal(); },
     bNew() { if (!setup) { setup = true; lock(); $('sTarget').focus(); return; } setup = false; readGame(); $('dSet').close(); newGame(); },
     laterUpdate() { try { localStorage.setItem('roost-later', JSON.stringify({ version: b.dataset.version, at: Date.now() })); } catch {} $('update').hidden = true; },
+    bAbout: about, bAbout2: about, bUpdate: lookForUpdate,
     bOnline: openRoom, bRoom: openRoom,
     bLearn: learn, bLearn2: learn, lOut: leaveTraining, l1() { $('dLearn').close(); tutGo(0); $('dTut').showModal(); }, l2() { startTraining(2); }, l2b() { startTraining(2); }, l3() { startTraining(3); }, toStage3() { startTraining(3); },
     tNext() { tutGo(tu.i + 1); }, tBack() { tutGo(tu.i - 1); }, tCheck() { tu.done = true; drawTut(); }, tSkip() { $('dTut').close(); if (!train) learn(); },
@@ -783,7 +792,7 @@ ${!call() && c.partnerTrump ? `<p>After picking up the kitty, the bid winner may
 <h3>How hands are held</h3><p>Your cards come in the order they were dealt. Drag them where you like, or press Organize; press it again to flip the order. With a keyboard, use Shift and the arrow keys. When someone plays, watch where the card comes from: most players keep each color together and in number order, so its place tells you something about what is left. Expert computer players watch your hand the same way. They never see your cards or know how you sort them; they only look for patterns. You see the other hands from the back, so their left is your right.</p>
 <h3>Scoring</h3><p>${call() ? `If the bidder and partner take at least the bid, the bidder scores ${c.scoreBid ? 'what was bid' : 'everything they took'} and the partner scores half. If not, the bidder loses the bid and the partner loses half of it. The other two split what they took. A bidder who plays alone goes up or down in full, and the other three split what they took. Shares are rounded up to the next 5, so +175 gives the partner +90 and −175 gives −85.` : `If the bidding side takes at least its bid, it scores ${c.scoreBid ? 'what it bid' : 'everything it took'}. If not, it loses the amount it bid. The other side always scores what it took.`}</p>
 <p>${c.mustTake ? `You can only win in a round where ${call() ? 'you' : 'your side'} took the bid. ${call() ? 'The bidder wins' : 'The bidding side wins'} by ending that round with ${c.target} points or more, even after going down, and even if someone else is higher.` : `The first ${call() ? 'player' : 'side'} with ${c.target} points or more wins. If more than one gets there in a round, the highest score wins, and a tie plays on.`}</p>${c.spread ? `<p>The game also ends early if first and last place are ${c.spreadBy || 1000} points or more apart. Whoever is ahead wins.</p>` : ''}
-<h3>About Roost</h3>${APP ? `<p>This is version ${APP[2]}.</p>` : ''}<p class="note">Roost is a free, open-source game. It is not made by, endorsed by or connected with Hasbro, Inc. ROOK is a registered trademark of Hasbro, Inc.</p>`;
+<h3>About Roost</h3>${VERSION ? `<p>This is version ${VERSION}.</p>` : ''}<p class="note">Roost is a free, open-source game. It is not made by, endorsed by or connected with Hasbro, Inc. ROOK is a registered trademark of Hasbro, Inc.</p>`;
 }
 
 // The game's own rules are locked while it is being played.
@@ -1144,18 +1153,47 @@ const REPO = 'AB-Kevin/Roost';
 const APP = /Roost(Android|Windows|Mac)\/(\d+\.\d+\.\d+)/.exec(navigator.userAgent);
 const FILES = { Android: 'Roost.apk', Windows: 'Roost-Setup.exe', Mac: 'Roost.dmg' };
 const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i]; return false; };
+const VERSION = APP ? APP[2] : /^\d+\.\d+\.\d+$/.test(window.ROOST_VERSION) ? window.ROOST_VERSION : '';
+// The newest version there is for this system, or null if this is it. Throws if it can't find out.
+async function findUpdate() {
+  if (!APP) {
+    const r = await fetch('version.js', { cache: 'no-store' }), latest = r.ok && /'(\d+\.\d+\.\d+)'/.exec(await r.text())?.[1];
+    if (!latest) throw new Error('No answer');
+    return newer(latest, VERSION || '0.0.0') ? { latest } : null;
+  }
+  const [, system, mine] = APP, r = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { headers: { Accept: 'application/vnd.github+json' } });
+  if (!r.ok) throw new Error('No answer');
+  const release = await r.json(), latest = /^v(\d+\.\d+\.\d+)$/.exec(String(release.tag_name || ''))?.[1];
+  if (!latest) throw new Error('No answer');
+  // A release can come out before every system's app is ready.
+  if (!newer(latest, mine) || !(release.assets || []).some(a => a.name === FILES[system])) return null;
+  return { latest, url: `https://github.com/${REPO}/releases/download/v${latest}/${FILES[system]}` };
+}
+const MAIL = 'talk2hillbilly@gmail.com', SYSTEM = APP ? APP[1] + ' app' : 'Website';
+function about() {
+  $('abFacts').innerHTML = `<dt>Version</dt><dd>${VERSION || 'unknown'}</dd><dt>Running as</dt><dd>${SYSTEM}</dd>`;
+  $('abSay').textContent = ''; $('abMail').textContent = MAIL; $('bUpdate').hidden = !!window.claude;
+  $('bMail').href = `mailto:${MAIL}?subject=${encodeURIComponent('Roost feedback')}&body=${encodeURIComponent(`\n\n\nRoost ${VERSION}, ${SYSTEM}`)}`;
+  $('dAbout').showModal();
+}
+async function lookForUpdate() {
+  const say = $('abSay'); $('bUpdate').disabled = true; say.textContent = 'Checking.';
+  try {
+    const u = await findUpdate();
+    if (!u) say.textContent = 'You have the newest version.';
+    else if (u.url) say.innerHTML = `Roost ${u.latest} is ready. Your game and settings stay.<br><a class="btn go" style="margin-top:8px" target="_blank" rel="noopener" href="${u.url}">Download ${u.latest}</a>`;
+    else { say.textContent = `Getting ${u.latest}.`; save(); location.reload(); }
+  } catch { say.textContent = 'Couldn’t check. Make sure you’re connected, then try again.'; }
+  $('bUpdate').disabled = false;
+}
 async function checkUpdate() {
   if (!APP) return;
   try {
-    const [, system, mine] = APP, r = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { headers: { Accept: 'application/vnd.github+json' } });
-    if (!r.ok) return;
-    const release = await r.json(), tag = String(release.tag_name || ''), latest = /^v(\d+\.\d+\.\d+)$/.exec(tag)?.[1];
-    if (!latest || !newer(latest, mine)) return;
-    // A release can come out before every system's app is ready.
-    if (!(release.assets || []).some(a => a.name === FILES[system])) return;
+    const mine = APP[2], u = await findUpdate(); if (!u) return;
+    const { latest, url } = u;
     let later = {}; try { later = JSON.parse(localStorage.getItem('roost-later')) || {}; } catch {}
     if (later.version === latest && Date.now() - later.at < 3 * 864e5) return;      // asked again after three days
-    $('update').innerHTML = `<strong>Roost ${latest} is ready.</strong><span>You have ${mine}. Your game and settings stay.</span><a class="btn go" id="getUpdate" target="_blank" rel="noopener" href="https://github.com/${REPO}/releases/download/v${latest}/${FILES[system]}">Download</a><button class="btn" id="laterUpdate" data-version="${latest}">Later</button>`;
+    $('update').innerHTML = `<strong>Roost ${latest} is ready.</strong><span>You have ${mine}. Your game and settings stay.</span><a class="btn go" id="getUpdate" target="_blank" rel="noopener" href="${url}">Download</a><button class="btn" id="laterUpdate" data-version="${latest}">Later</button>`;
     $('update').hidden = false;
   } catch {}
 }

@@ -21,7 +21,7 @@ It's free, has no ads and collects nothing. Everything except online rooms works
 - **Android:** download `Roost.apk` from [Releases](../../releases/latest) and open it. Your phone will ask you to allow installs from your browser.
 - **iPhone and iPad:** open the website in Safari, tap Share, then Add to Home Screen.
 
-The apps tell you when a new version is out. The website is always the newest version.
+The apps tell you when a new version is out, and you can look for one yourself: tap the Roost bird in the corner, or go to Settings > About Roost. The website is always the newest version.
 
 Games and settings are saved on your own device. In an online room, the server keeps the names people typed and the game being played, and deletes them after a day without use.
 

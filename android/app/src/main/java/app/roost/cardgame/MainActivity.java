@@ -96,14 +96,16 @@ public class MainActivity extends Activity {
             return null;    // anything else is fetched from the internet as usual
         }
 
-        /** The app only ever shows its own page. Links to other sites, such as downloads, open in the browser. */
+        /** The app only ever shows its own page. Links to other sites, such as downloads, open in the browser, and feedback opens the mail app. */
         @Override
         public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
             if (HOST.equals(request.getUrl().getHost())) return false;
-            if ("https".equals(request.getUrl().getScheme())) {
+            String scheme = request.getUrl().getScheme();
+            boolean mail = "mailto".equals(scheme);
+            if (mail || "https".equals(scheme)) {
                 try {
-                    startActivity(new Intent(Intent.ACTION_VIEW, request.getUrl()));
-                } catch (ActivityNotFoundException noBrowser) {
+                    startActivity(new Intent(mail ? Intent.ACTION_SENDTO : Intent.ACTION_VIEW, request.getUrl()));
+                } catch (ActivityNotFoundException nothingToOpenIt) {
                     // nothing on this device can open it
                 }
             }

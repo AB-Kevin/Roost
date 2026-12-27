@@ -141,6 +141,23 @@ for (let i = 0; i < 12; i++) {
   ok(r.s.g.phase !== 'roundOver', 'but not if she has dropped out');
 }
 
+// A table of bots plays by itself for as long as someone is watching.
+{
+  const r = Room.make('BCDFG', now), levi = r.join('key-levi-0123456789', 'Levi', now), key = 'key-levi-0123456789';
+  r.handle(levi, { t: 'rules', rules: { target: 500 } }, now);
+  for (const s of [0, 1, 2, 3]) r.handle(levi, { t: 'bot', seat: s, level: 3 }, now);
+  r.handle(levi, { t: 'start' }, now);
+  ok(r.s.nextAt === null, 'nobody is watching yet');
+  r.handle(levi, { t: 'watch', on: true }, now);
+  const step = () => { ok(r.s.nextAt !== null, 'the bots keep going'); now = r.s.nextAt; ok(r.tick(now), 'something happens'); };
+  while (r.s.g.phase !== 'play') step();
+  r.gone(levi, now); now = r.s.nextAt; r.tick(now);
+  ok(r.s.nextAt === null, 'they wait when the last spectator leaves');
+  r.join(key, '', now);
+  while (r.s.g.phase !== 'gameOver') { if (r.s.g.phase === 'roundOver') ok(r.s.nextAt - now >= 10000, 'there is time to read the score'); step(); }
+  ok(r.s.g.round > 1 && r.s.nextAt === null, 'the game ends, and nothing more happens');
+}
+
 const odd = cleanRules({ target: 'lots', partners: '<b>', kittySeconds: 1e9, redeal: 7, extra: 1, __proto__: { x: 1 } });
 ok(odd.target === 1000 && odd.partners === 'set' && odd.kittySeconds === 7 && !('extra' in odd), 'odd rules are ignored');
 console.log(`Online rooms: all ${checks} checks passed`);

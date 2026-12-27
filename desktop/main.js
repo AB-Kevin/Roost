@@ -32,8 +32,9 @@ function openWindow() {
   win.on('close', () => {
     try { fs.writeFileSync(placeFile(), JSON.stringify(win.getNormalBounds())); } catch { /* not worth stopping for */ }
   });
-  // The window only ever shows the game. Links to other sites, such as downloads, open in the browser.
-  const outside = url => { if (url.startsWith('https://')) shell.openExternal(url); };
+  // The window only ever shows the game. Links to other sites, such as downloads, open in the browser,
+  // and the feedback button opens the email program.
+  const outside = url => { if (/^(https:\/\/|mailto:)/.test(url)) shell.openExternal(url); };
   win.webContents.setWindowOpenHandler(({ url }) => { outside(url); return { action: 'deny' }; });
   win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('roost://game/')) { e.preventDefault(); outside(url); } });
   win.loadURL(HOME);

@@ -8,6 +8,7 @@
     "start": "npx --yes serve web",
     "test": "node server/test/room.test.js && node test/coach.test.js && node test/rules.test.js",
     "preversion": "node server/test/room.test.js && node test/coach.test.js 10",
+    "version": "node scripts/set-version.js && git add web/version.js",
     "postversion": "git push --follow-tags"
   }
 }
