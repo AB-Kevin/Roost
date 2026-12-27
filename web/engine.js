@@ -858,14 +858,19 @@
     return out.length ? out : all.slice(0, n).map(a => a[0]);
   }
 
-  // Chance that an opponent still to play can take the hand if this card goes on it.
+  /* Chance that the other side takes the hand if this card goes on it. Everyone still to play tries to
+     take it for their side, so a partner behind who can still beat the other side counts too. */
   function exposed(v, c, worlds) {
-    const trick = [...v.trick, { seat: v.me, card: c }], best = winning(trick, v.trump, v.cfg), behind = [];
+    const T = v.trump, trick = [...v.trick, { seat: v.me, card: c }], behind = [];
     for (let s = after(v.me, v.sits), n = trick.length; n < size(v.sits); n++, s = after(s, v.sits)) behind.push(s);
     let bad = 0;
     for (const w of worlds) {
-      if (w.team[best.seat] !== w.team[v.me]) bad++;
-      else if (behind.some(s => w.team[s] !== w.team[v.me] && legal(w.hands[s], trick, v.trump).some(x => winning([best, { seat: s, card: x }], v.trump, v.cfg).seat === s))) bad++;
+      const lost = (t, i) => {
+        if (i === behind.length) return w.team[winning(t, T, v.cfg).seat] !== w.team[v.me];
+        const s = behind[i], go = x => lost([...t, { seat: s, card: x }], i + 1), opts = legal(w.hands[s], t, T);
+        return w.team[s] !== w.team[v.me] ? opts.some(go) : opts.every(go);
+      };
+      if (lost(trick, 0)) bad++;
     }
     return bad / worlds.length;
   }
@@ -888,12 +893,13 @@
     const hand = v.hands[v.me], T = v.trump, ok = legal(hand, v.trick, T), bidder = v.high.seat;
     const n = samples || (level === 5 ? 110 : 50), worlds = deals(v, n, level === 5, rnd), risk = {};
     if (every) ok.forEach(c => { risk[c] = exposed(v, c, worlds); });
-    // Never hand over points while an opponent behind may well take the hand and a blank card would do.
+    // Don't take the lead with a 14 when an opponent behind may well beat it and a blank card would do.
     // (Dropping a 5 to save a 13 is fine; dropping a 10 is not.)
     const blank = c => ok.some(x => !points(x) && (suit(x, T) !== T || suit(c, T) === T) && (points(c) > 5 || rank(x, v.cfg) < 13));
-    // A 14 that takes the lead is worth more risk than points thrown on someone else's hand.
     const takes = c => rank(c, v.cfg) >= 14 && c !== 'bird' && v.trick.length && winning([...v.trick, { seat: v.me, card: c }], T, v.cfg).seat === v.me;
-    let list = ok.filter(c => !points(c) || !blank(c) || (every ? risk[c] : exposed(v, c, worlds)) < (takes(c) ? TUNE.risk : .2));
+    // Points put on someone else's hand are left to the trial deals: they show when a partner still to play
+    // is likely to take it. Ruling these out by a fixed risk cost Sharp and Expert about 5 points a round in tests.
+    let list = ok.filter(c => !points(c) || !blank(c) || !takes(c) || (every ? risk[c] : exposed(v, c, worlds)) < TUNE.risk);
     if (!list.length) list = ok;
     // Don't waste a called card under a higher one of its color, such as a 14 on a 1.
     if (v.called && !shown(v) && hand.includes(v.called) && v.trick.some(p => suit(p.card, T) === suit(v.called, T) && rank(p.card, v.cfg) > rank(v.called, v.cfg))) {
