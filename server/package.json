@@ -1,0 +1,16 @@
+{
+  "name": "roost-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Online rooms for Roost, on Cloudflare Workers.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "test": "node test/room.test.js",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "4.177.0"
+  }
+}

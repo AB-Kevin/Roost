@@ -17,5 +17,6 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
+      - run: node server/test/room.test.js
       - run: node test/coach.test.js 20
       - run: node test/rules.test.js

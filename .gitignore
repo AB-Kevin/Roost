@@ -18,3 +18,9 @@ Thumbs.db
 keystore.properties
 KEYSTORE_BASE64.txt
 .env
+
+# The desktop app's build
+desktop/dist/
+.wrangler/
+.dev.vars
+!desktop/build/

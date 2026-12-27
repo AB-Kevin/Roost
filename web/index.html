@@ -25,7 +25,9 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 </head>
 <body>
 <style>
-#app{min-height:100%;display:grid;grid-template-rows:auto 1fr auto auto;max-width:1060px;margin:auto;padding:0 16px}
+#update{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:center;background:#fff;color:var(--ink);border-radius:0 0 10px 10px;padding:8px 14px;max-width:1028px;margin:auto}#update[hidden]{display:none}#bar{display:flex;flex-wrap:wrap;gap:2px 16px;align-items:center;max-width:1060px;margin:auto;padding:4px 16px 0;font-size:15px}#bar[hidden]{display:none}#bar button,#bar a{min-height:44px;display:inline-flex;align-items:center;border:0;background:none;color:#fff;font-weight:700;padding:0;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#ffffff66}#bar .lost{color:var(--sun);font-weight:700}
+#update .btn{text-decoration:none;display:inline-flex;align-items:center}
+body{display:flex;flex-direction:column}#update,#bar{width:100%;flex:none}#app{flex:1 0 auto;width:100%;display:grid;grid-template-rows:auto 1fr auto auto;max-width:1060px;margin:auto;padding:0 16px}
 header{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;padding:10px 0}
 @media(max-width:480px){header h1 span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}nav button{padding:0 7px}}
 header h1{font-size:24px;display:flex;align-items:center;gap:8px;white-space:nowrap}header h1 svg{width:34px;height:34px}
@@ -35,14 +37,17 @@ nav button{min-height:44px;padding:0 10px;border:0;background:none;color:#fff;fo
 .sc{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:2px 8px;font-weight:600}
 .sc span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sc b{font-size:26px}
 .sc i{grid-column:1/-1;height:6px;background:#ffffff2e;border-radius:3px;overflow:hidden}.sc i::after{content:'';display:block;height:100%;width:var(--w);background:var(--sun);transition:width .5s}
-@media(max-width:480px){header{padding:4px 0 8px;gap:2px 12px}}
+@media(max-width:480px){header{padding:4px 0 8px;gap:2px 8px}}
 #scores.four{grid-template-columns:repeat(4,1fr);gap:12px}.four .sc{grid-template-columns:1fr}.four .sc b{font-size:22px}
+@media(max-width:400px){nav{gap:0}nav button{padding:0 5px;font-size:15px}}
 @media(min-width:820px){#scores{flex:1;order:1;max-width:560px}nav{order:2}}
 </style>
+<div id="update" role="status" hidden></div>
+<div id="bar" hidden></div>
 <div id="app">
 <header>
   <h1><svg id="logo" viewBox="0 0 100 100" aria-hidden="true"></svg><span>Roost</span></h1>
-  <nav><button id="bSheet">Scores</button><button id="bRules">Rules</button><button id="bLearn">Learn</button><button id="bSet">Settings</button></nav>
+  <nav><button id="bSheet">Scores</button><button id="bRules">Rules</button><button id="bLearn">Learn</button><button id="bOnline" hidden>Online</button><button id="bSet">Settings</button></nav>
   <div id="scores"></div>
 </header>
 <style>
@@ -55,6 +60,8 @@ nav button{min-height:44px;padding:0 10px;border:0;background:none;color:#fff;fo
 .fan i::before,.bk{content:'';position:absolute;border-radius:4px;background:var(--back,#13263a);border:2px solid #fff}
 .fan i::before{width:27px;height:40px}.fan .gap::before{visibility:hidden}
 .bk{inset:-4px;border-width:7px;border-radius:9px}
+.fan.open{height:auto;flex-wrap:wrap;gap:2px;padding:0;max-width:176px;margin:4px auto}.fan.open i{flex:0 0 21px;height:27px;border-radius:3px;border:1.5px solid #fff;background:var(--c);color:var(--t);font:700 13px/24px var(--slab);text-align:center}.fan.open i::before{content:none}.fan.open .gap{visibility:hidden}
+.open .k{--c:var(--k);--t:var(--kt)}.open .r{--c:var(--r);--t:var(--rt)}.open .y{--c:var(--y);--t:var(--yt)}.open .g{--c:var(--g);--t:var(--gt)}.open .bird{--c:#dbe7f2;--t:#13263a}
 .say{display:inline-block;min-height:22px;font-size:15px}
 .say.bid{background:#fff;color:var(--ink);border-radius:4px;padding:0 8px;font-weight:700}
 #mid{grid-column:1/-1;display:grid;place-items:center;position:relative;padding-bottom:6px}
@@ -158,6 +165,11 @@ summary{min-height:44px;padding-top:10px;cursor:pointer;font-weight:600}.scroll{
 .stage b{grid-row:1/3;font:700 34px/1 var(--slab);text-align:center}.stage strong{font-size:18px}.stage .on{background:var(--sun)}
 .quiz{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0;justify-content:center}.quiz .card{width:58px;height:80px}.quiz .card b{font-size:30px}.quiz .up{outline:4px solid #2f5c88}.quiz .yes{outline:4px solid #1c8348}.quiz .no{outline:4px solid #c5242c}.quiz .btn.yes{background:#1c8348;color:#fff}.quiz .btn.no{background:#c5242c;color:#fff}
 #tut .say2{min-height:46px;font-weight:600;margin:0}#tut .tb{display:flex;gap:10px;align-items:center;margin-top:14px}#tut .tb span{flex:1;font-size:15px}
+#code{font:700 40px/1 var(--slab);letter-spacing:.12em;margin:0;flex:1 0 auto}.codeline{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--soft);border-radius:8px;padding:12px 14px}
+.field{display:grid;gap:4px;margin:14px 0}.field label{font-weight:600}.field div{display:flex;gap:8px}.field input{flex:1;min-height:48px;padding:6px 12px;border:1.5px solid #13263a80;border-radius:6px;background:#fff}#rCode{font:700 24px/1 var(--slab);letter-spacing:.12em;text-transform:uppercase}
+.pair{border-left:5px solid #2f5c88;padding-left:12px;margin:10px 0}.pair.b{border-color:#c98a00}.chair{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;min-height:52px;padding:4px 0}.chair+.chair{border-top:1px solid #13263a26}.chair>span{flex:1 1 110px;overflow-wrap:anywhere}.chair small{display:block;font-size:14px;color:#40556b}.chair .btn{padding:8px 14px}
+.chair select{min-height:44px;padding:4px 6px;border:1.5px solid #13263a80;border-radius:6px;background:#fff;font-size:15px}
+#dRoom h3{margin-top:16px}#dRoom .err{color:#a81c24;font-weight:600}.tick{display:flex;align-items:center;gap:10px;min-height:44px}.tick input{width:26px;height:26px;accent-color:#2f5c88}#dRoom .end{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:18px}#dRoom a.btn{text-decoration:none;display:inline-flex;align-items:center}
 </style>
 <section id="coach" aria-label="Coach" aria-live="polite" hidden><svg viewBox="0 0 100 100" aria-hidden="true"></svg><div id="cText"></div><div id="cBtns"></div></section>
 <section id="mine" aria-label="Your cards"><div class="me" id="me"></div><div id="hand"></div></section>
@@ -173,6 +185,7 @@ summary{min-height:44px;padding-top:10px;cursor:pointer;font-weight:600}.scroll{
 <dialog id="dRules" aria-labelledby="hR"><h2 id="hR">How we play</h2>
 <div id="rules"></div>
 <form method="dialog"><button class="btn go">Back to the table</button></form></dialog>
+<dialog id="dRoom" aria-labelledby="hO"><h2 id="hO"></h2><div id="room"></div></dialog>
 <dialog id="dSet" aria-labelledby="hT"><h2 id="hT">Settings</h2>
 <h3>Game rules</h3><p class="note" id="gNote"></p>
 <div class="row" style="justify-content:start"><button class="btn" id="bNew" type="button"></button></div>
@@ -194,11 +207,11 @@ summary{min-height:44px;padding-top:10px;cursor:pointer;font-weight:600}.scroll{
 <label for="sMoon">Shooting the moon</label><select id="sMoon"><option value="before">Before the kitty</option><option value="after">Before or after it</option><option value="off">Not allowed</option></select>
 <label for="sRe">Allow a redeal for a poor hand</label><input type="checkbox" id="sRe"></div>
 <div class="poor" role="group" aria-label="A poor hand has"><span>A hand with</span><input type="number" id="sRePts" min="0" max="100" step="5" aria-label="Most points" inputmode="numeric"><span>points or less</span><select id="sReJoin" aria-label="Or, and"><option value="or">OR</option><option value="and">AND</option></select><span>nothing above a</span><input type="number" id="sReHigh" min="5" max="14" aria-label="Highest card" inputmode="numeric"></div>
-<h3>Computer players</h3>
+<div id="botSet"><h3>Computer players</h3>
 <div class="bot"><div><label for="sN1">On your left</label><input type="text" id="sN1" maxlength="14"></div><div><label for="sL1">Skill: <strong id="lv1"></strong></label><input type="range" id="sL1" min="1" max="5"></div><div class="bidrow"><label for="sB1">Bidding: <strong id="bd1"></strong></label><input type="range" id="sB1" min="1" max="5"></div></div>
 <div class="bot"><div><label for="sN2">Across from you</label><input type="text" id="sN2" maxlength="14"></div><div><label for="sL2">Skill: <strong id="lv2"></strong></label><input type="range" id="sL2" min="1" max="5"></div><div class="bidrow"><label for="sB2">Bidding: <strong id="bd2"></strong></label><input type="range" id="sB2" min="1" max="5"></div></div>
 <div class="bot"><div><label for="sN3">On your right</label><input type="text" id="sN3" maxlength="14"></div><div><label for="sL3">Skill: <strong id="lv3"></strong></label><input type="range" id="sL3" min="1" max="5"></div><div class="bidrow"><label for="sB3">Bidding: <strong id="bd3"></strong></label><input type="range" id="sB3" min="1" max="5"></div></div>
-<details><summary>What the skill levels mean</summary><div id="lvText"></div></details>
+<details><summary>What the skill levels mean</summary><div id="lvText"></div></details></div>
 <h3>Card colors</h3><div class="swatch"><label for="sCk"><span id="nCk"></span><input type="color" id="sCk"></label><label for="sCr"><span id="nCr"></span><input type="color" id="sCr"></label><label for="sCy"><span id="nCy"></span><input type="color" id="sCy"></label><label for="sCg"><span id="nCg"></span><input type="color" id="sCg"></label></div><p class="note" id="cNote" role="status"></p><div class="sets" id="sets"></div>
 <h3>Table</h3><div class="looks" id="kTable" role="group" aria-label="Table"></div>
 <h3>Card faces</h3><div class="looks" id="kFace" role="group" aria-label="Card faces"></div>
@@ -211,6 +224,8 @@ summary{min-height:44px;padding-top:10px;cursor:pointer;font-weight:600}.scroll{
 
 <script src="engine.js"></script>
 <script src="coach.js"></script>
+<script src="server.js"></script>
+<script src="online.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id), E = Roost, ME = 0;
@@ -232,14 +247,18 @@ const DEF = { partners: 'set', target: 1000, spread: false, spreadBy: 1000, must
 const KEY = 'roost-1', OLD_KEY = 'community-rook-1';
 let set = { ...DEF }, g, amount, picks = [], color = null, callStep = false, callTab = null, called = null, setup = false, one = null, moonAsk = false, peek = null, tip = null, note = '', train = null, adv = null, advKey = '', plan = null, hold = false, timer, fresh = null, drag = null, swallow = false;
 
-const plain = i => set.names[i] || DEF.names[i], nm = i => esc(plain(i));
-const isYou = i => i === ME && plain(ME) === 'You';
+// While playing online, net holds the room, and names and rules come from it.
+let net = null, solo1 = null;
+const inGame = () => !!net?.game, watching = () => inGame() && net.seat === null;
+const plain = i => inGame() ? (i === ME && !watching() ? 'You' : net.names[i]) : set.names[i] || DEF.names[i], nm = i => esc(plain(i));
+const isYou = i => i === ME && !watching() && plain(ME) === 'You';
+const isMe = i => i === ME && !watching(), myTurn = () => isMe(g.turn) && !(inGame() && net.sent);
 const LEVEL_TEXT = ['Often plays a card at random and misjudges what a hand is worth.', 'Plays sensibly most of the time, but forgets cards and slips now and then.', 'Remembers every card played and plays by sound habits.', 'Also tracks who is out of a color, and thinks ahead before each card.', 'Also reads bids, trump and earlier plays, and watches where cards leave each hand, to judge who is likely to hold what.'];
 const showLevel = () => { for (const i of [1, 2, 3]) { const n = E.LEVELS[set.levels[i] - 1]; $('lv' + i).textContent = n; $('sL' + i).setAttribute('aria-valuetext', n); const b = E.STYLES[set.styles[i] - 1]; $('bd' + i).textContent = b; $('sB' + i).setAttribute('aria-valuetext', b); } };
 $('lvText').innerHTML = E.LEVELS.map((n, i) => `<p><strong>${n}.</strong> ${LEVEL_TEXT[i]}</p>`).join('');
 const neg = n => n < 0 ? '−' + -n : n;
 const list = a => a.length < 3 ? a.join(' and ') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`;
-const call = () => E.isCall(g), solo = () => call() && !!g.called && E.partner(g) === g.high.seat;
+const call = () => E.isCall(net && !inGame() ? { cfg: net.rules } : g), solo = () => call() && !!g.called && E.partner(g) === g.high.seat;
 const team = t => { const k = E.teams(g).map((x, i) => x === t ? i : -1).filter(i => i >= 0); return list(k.map(nm)); };
 const midTeam = t => isYou(ME) ? team(t).replace(/^You\b/, 'you') : team(t);
 const cardName = c => c === 'bird' ? 'the Bird' : `the ${NAME[c[0]].toLowerCase()} ${c.slice(1)}`;
@@ -247,9 +266,10 @@ const thrownPts = () => E.sum(g.discards), restPts = () => E.sum(g.claim.hands.f
 const RULES = ['partners', 'target', 'spread', 'spreadBy', 'mustTake', 'scoreBid', 'shortDeck', 'lastHand', 'kittyTo', 'partnerTrump', 'openKitty', 'kittySeconds', 'birdRank', 'check', 'moon', 'redeal'];
 // All the rules are fixed for a whole game.
 const rules = () => JSON.parse(JSON.stringify(Object.fromEntries(RULES.map(k => [k, set[k]]))));
-const started = () => g.phase !== 'gameOver' && (g.round > 1 || g.bids.length > 0);
+const started = () => net ? net.playing || !net.host : g.phase !== 'gameOver' && (g.round > 1 || g.bids.length > 0);
 const does = (i, a, b) => `${nm(i)} ${isYou(i) ? a : b}`;
-const state = () => ({ g, set, train, v: 3 });
+// An online game is kept by the room. The game against the computer waits here meanwhile.
+const state = () => ({ g: solo1 || g, set, train, v: 3 });
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state())); } catch {} window.claude?.hot?.snapshot?.(state); };
 
 function card(c, o = {}) {
@@ -277,12 +297,12 @@ const lost = () => { const T = E.teams(g), b = T[g.high.seat]; return g.tricks.f
 function status(i) {
   if (g.phase === 'bid' || g.phase === 'passedOut') {
     const b = g.bids.filter(x => x.seat === i).pop();
-    if (g.turn === i) return i === ME ? '' : 'Thinking';
+    if (g.turn === i) return isMe(i) ? '' : 'Thinking';
     if (b && b.check) return 'Checked';
     if (b) return b.amount === null ? 'Passed' : `<span class="say bid">Bid ${b.amount}</span>`;
   }
   if (g.sits === i) return 'Hand laid down';
-  if (g.phase === 'kitty' && g.turn === i && i !== ME) return 'Has the kitty';
+  if (g.phase === 'kitty' && g.turn === i && !isMe(i)) return 'Has the kitty';
   if (g.phase === 'play') { const n = g.tricks.filter(k => k.winner === i).length; if (n) return `${n} hand${n > 1 ? 's' : ''}`; }
   return g.dealer === i ? 'Dealer' : '';
 }
@@ -291,6 +311,9 @@ function seat(i) {
   // Seen from the back, so the holder's left is on your right.
   const n = g.hands[i].length, slots = Array(n).fill('<i></i>');
   if (fresh && fresh.seat === i && !fresh.done) slots.splice(fresh.from, 0, '<i class="gap" id="gap"></i>');
+  // Spectators see every hand.
+  if (watching()) { let k = 0; const cs = g.hands[i].slice().reverse(); slots.reverse().forEach((x, j) => { if (!x.includes('gap')) { const c = cs[k++]; slots[j] = `<i class="${c === 'bird' ? 'bird' : c[0]}" title="${esc(cardName(c))}">${c === 'bird' ? 'B' : c.slice(1)}</i>`; } });
+    return `<div class="seat p${i} ${g.turn === i && !hold ? 'on' : ''}"><strong>${nm(i)}</strong><div class="fan open" role="img" aria-label="${esc(g.hands[i].map(cardName).join(', '))}">${slots.join('')}</div><span class="say">${status(i)}</span></div>`; }
   return `<div class="seat p${i} ${g.turn === i && !hold ? 'on' : ''}"><strong>${nm(i)}</strong><div class="fan" role="img" aria-label="${n} cards">${slots.reverse().join('')}</div><span class="say">${status(i)}</span></div>`;
 }
 
@@ -304,35 +327,35 @@ function middle() {
   if (hold === 'kitty') return `<div class="panel"><h2>The kitty</h2><p>${does(g.high.seat, 'pick', 'picks')} it up after everyone has seen it.</p><div class="row" style="gap:5px">${sorted(g.kitty).map(c => card(c, { cls: 'mini' })).join('')}</div><div class="bar"><i style="animation-duration:${g.cfg.kittySeconds}s"></i></div><button class="btn go" id="skip">Continue</button></div>`;
   if (hold || g.phase === 'play') {
     const last = g.tricks[g.tricks.length - 1], plays = hold ? last.plays : g.trick, who = g.high.seat;
-    const won = i => g.tricks.filter(k => k.winner === i).reduce((t, k) => t + E.sum(k.plays.map(p => p.card)), 0) + (i === ME && who === ME && g.cfg.kittyTo !== 'last' ? thrownPts() : 0);
+    const won = i => g.tricks.filter(k => k.winner === i).reduce((t, k) => t + E.sum(k.plays.map(p => p.card)), 0) + (isMe(i) && isMe(who) && g.cfg.kittyTo !== 'last' ? thrownPts() : 0);
     const seenCall = call() && E.shown(g), mate = call() ? E.partner(g) : null;      // named only once the card is out, or if it is you
     const old = peek === null ? null : g.tricks[peek];
-    return `${old ? `<div class="peek"><strong>Last hand: ${does(old.winner, 'took', 'took')} it</strong><span>${old.plays.map(p => card(p.card, { cls: 'mini' + (p.seat === old.winner ? ' win' : '') })).join('')}</span><button class="btn go" id="putBack">Put it back</button></div>` : ''}<div class="strip"><span>Trump <i class="dot" style="background:var(--${g.trump})"></i><strong>${NAME[g.trump]}</strong></span><span>${g.moon ? `${does(who, 'are', 'is')} shooting the moon` : `${nm(who)} bid ${g.high.amount}`}</span>
-      ${call() ? `<span>Called ${cardName(g.called)}</span><span>Partner: ${mate === who && (seenCall || who === ME) ? `none, ${isYou(who) ? 'you’re' : `${nm(who)} is`} alone` : seenCall ? nm(mate) : mate === ME ? 'you, in secret' : 'not known yet'}</span>` : ''}
-      ${set.count ? `<span>Taken: ${call() ? [0, 1, 2, 3].map(i => `${nm(i)} ${won(i)}`).join(', ') : `us ${won(0) + won(2)}, them ${won(1) + won(3)}`}</span>` : ''}</div>
+    return `${old ? `<div class="peek"><strong>Last hand: ${does(old.winner, 'took', 'took')} it</strong><span>${old.plays.map(p => card(p.card, { cls: 'mini' + (p.seat === old.winner ? ' win' : '') })).join('')}</span>${watching() ? '' : '<button class="btn go" id="putBack">Put it back</button>'}</div>` : ''}<div class="strip"><span>Trump <i class="dot" style="background:var(--${g.trump})"></i><strong>${NAME[g.trump]}</strong></span><span>${g.moon ? `${does(who, 'are', 'is')} shooting the moon` : `${nm(who)} bid ${g.high.amount}`}</span>
+      ${call() ? `<span>Called ${cardName(g.called)}</span><span>Partner: ${mate === who && (seenCall || isMe(who) || watching()) ? `none, ${isYou(who) ? 'you’re' : `${nm(who)} is`} alone` : seenCall ? nm(mate) : isMe(mate) ? 'you, in secret' : watching() && mate !== null ? `${nm(mate)}, in secret` : 'not known yet'}</span>` : ''}
+      ${set.count ? `<span>Taken: ${call() ? [0, 1, 2, 3].map(i => `${nm(i)} ${won(i)}`).join(', ') : `${watching() ? team(0) : 'us'} ${won(0) + won(2)}, ${watching() ? team(1) : 'them'} ${won(1) + won(3)}`}</span>` : ''}</div>
       <div class="trick">${plays.map(p => card(p.card, { cls: `s${p.seat} ${hold && p.seat === last.winner ? 'win' : ''} ${p.card === fresh?.card ? 'new' : ''}` })).join('')}</div>`;
   }
   if (g.phase === 'redeal') {
-    if (g.turn !== ME) return '';
+    if (!myTurn()) return '';
     return `<div class="panel"><h2>You can ask for a redeal</h2><p>Your hand has ${E.sum(g.hands[ME])} points, and its highest card is ${topCard(g.hands[ME])}.</p><div class="row"><button class="btn" id="keep">Keep my hand</button><button class="btn go" id="redeal">Ask for a redeal</button></div></div>`;
   }
-  if (g.phase === 'thrownIn') return `<div class="panel"><h2>${does(g.thrown.seat, 'ask', 'asks')} for a redeal</h2><p>${E.sum(g.thrown.hand)} points, and the highest card is ${topCard(g.thrown.hand)}.</p><div class="row" style="gap:4px">${sorted(g.thrown.hand).map(c => card(c, { cls: 'mini' })).join('')}</div><button class="btn go" id="next">Deal again</button></div>`;
+  if (g.phase === 'thrownIn') return `<div class="panel"><h2>${does(g.thrown.seat, 'ask', 'asks')} for a redeal</h2><p>${E.sum(g.thrown.hand)} points, and the highest card is ${topCard(g.thrown.hand)}.</p><div class="row" style="gap:4px">${sorted(g.thrown.hand).map(c => card(c, { cls: 'mini' })).join('')}</div>${nextBtn('Deal again')}</div>`;
   if (g.phase === 'ask') {
     const s = g.high.seat, p = (s + 2) % 4;
-    if (g.turn !== ME) return `<div class="panel"><h2>${does(p, 'call', 'calls')} trump</h2><p>${does(s, 'have', 'has')} the kitty, and asked ${nm(p)} to pick the color.</p></div>`;
+    if (!myTurn()) return `<div class="panel"><h2>${does(p, 'call', 'calls')} trump</h2><p>${does(s, 'have', 'has')} the kitty, and asked ${nm(p)} to pick the color.</p></div>`;
     return `<div class="panel"><h2>${nm(s)} wants you to call trump</h2><p>They have some of everything, so pick the color you have the most of. High ones help too.</p>
       <div class="cols" role="group" aria-label="Trump color">${E.COLORS.map(c => `<button class="${c}" data-color="${c}" id="t-${c}" aria-pressed="${color === c}">${NAME[c]}</button>`).join('')}</div>
       <button class="btn go" id="tellColor" ${color ? '' : 'disabled'}>${color ? `Call ${NAME[color].toLowerCase()}` : 'Choose a color'}</button></div>`;
   }
   if (g.phase === 'show' || g.phase === 'give') {
-    const s = g.high.seat, p = (s + 2) % 4, mine = g.turn === ME;
-    if (g.phase === 'show') return `<div class="panel"><h2>${does(s, 'are', 'is')} shooting the moon</h2><p>${mine ? `Tap one card to show ${nm(p)}. Showing your trump color works best: ${nm(p)} will give you a 1 or a trump if possible.` : `${nm(s)} shows ${p === ME ? 'you' : nm(p)} one card.`}</p>${mine ? `<button class="btn go" id="showIt" ${one ? '' : 'disabled'}>${one ? `Show ${cardName(one)}` : 'Choose a card'}</button>` : ''}</div>`;
-    return `<div class="panel"><h2>${does(s, 'are', 'is')} shooting the moon</h2>${mine ? `<p>${nm(s)} shows you this card. Give back the best card you have: a 1, or a trump. Then your hand is laid down.</p><div class="row">${card(g.shown, { cls: 'mini' })}</div><button class="btn go" id="giveIt" ${one ? '' : 'disabled'}>${one ? `Give ${cardName(one)}` : 'Choose a card'}</button>` : `<p>${nm(p)} gives ${s === ME ? 'you' : nm(s)} a card.</p>`}</div>`;
+    const s = g.high.seat, p = (s + 2) % 4, mine = myTurn();
+    if (g.phase === 'show') return `<div class="panel"><h2>${does(s, 'are', 'is')} shooting the moon</h2><p>${mine ? `Tap one card to show ${nm(p)}. Showing your trump color works best: ${nm(p)} will give you a 1 or a trump if possible.` : `${does(s, 'show', 'shows')} ${isMe(p) ? 'you' : nm(p)} one card.`}</p>${mine ? `<button class="btn go" id="showIt" ${one ? '' : 'disabled'}>${one ? `Show ${cardName(one)}` : 'Choose a card'}</button>` : ''}</div>`;
+    return `<div class="panel"><h2>${does(s, 'are', 'is')} shooting the moon</h2>${mine ? `<p>${nm(s)} shows you this card. Give back the best card you have: a 1, or a trump. Then your hand is laid down.</p><div class="row">${card(g.shown, { cls: 'mini' })}</div><button class="btn go" id="giveIt" ${one ? '' : 'disabled'}>${one ? `Give ${cardName(one)}` : 'Choose a card'}</button>` : `<p>${nm(p)} gives ${isMe(s) ? 'you' : nm(s)} a card.</p>`}</div>`;
   }
-  if (moonAsk && E.canMoon(g) && g.turn === ME) return `<div class="panel"><h2>Shoot the moon?</h2><p>You must take every hand. ${call() ? 'You score' : 'Your side scores'} 400 if you do, and lose 400 if you don’t.${call() ? ' A called partner gets half either way.' : ` You show ${nm(2)} one card, they give you their best, and then they sit out.`}</p><div class="row"><button class="btn" id="noMoon">Not now</button><button class="btn go" id="moon">Shoot the moon</button></div></div>`;
+  if (moonAsk && E.canMoon(g) && myTurn()) return `<div class="panel"><h2>Shoot the moon?</h2><p>You must take every hand. ${call() ? 'You score' : 'Your side scores'} 400 if you do, and lose 400 if you don’t.${call() ? ' A called partner gets half either way.' : ` You show ${nm(2)} one card, they give you their best, and then they sit out.`}</p><div class="row"><button class="btn" id="noMoon">Not now</button><button class="btn go" id="moon">Shoot the moon</button></div></div>`;
   if (g.phase === 'bid') {
     const h = g.high;
-    if (g.turn !== ME) return `<div class="panel"><h2>${h ? `High bid ${h.amount}` : 'Bidding'}</h2><p>${h ? `Held by ${nm(h.seat)}` : 'No bids yet'}</p></div>`;
+    if (!myTurn()) return `<div class="panel"><h2>${h ? `High bid ${h.amount}` : 'Bidding'}</h2><p>${h ? `Held by ${nm(h.seat)}` : 'No bids yet'}</p></div>`;
     const lo = E.minBid(g);
     // The coach is making this choice, so leave room for the explanation and the cards.
     if (train?.stage === 2) return `<div class="strip"><span>${h ? `${does(h.seat, 'hold', 'holds')} the bid at ${h.amount}` : 'No bids yet'}</span></div>`;
@@ -341,7 +364,7 @@ function middle() {
       <div class="row"><button class="btn" id="pass">Pass</button>${E.canCheck(g) ? `<button class="btn" id="check">${g.cfg.check === 'take' ? `Check: take it at ${h.amount}` : 'Check'}</button>` : ''}<button class="btn go" id="bid" ${lo > E.maxBid(g) ? 'disabled' : ''}>Bid ${amount}</button></div>${E.canMoon(g) ? '<button class="link" id="askMoon">Shoot the moon</button>' : ''}</div>`;
   }
   if (g.phase === 'kitty') {
-    if (g.turn !== ME) return `<div class="panel"><h2>${g.moon ? `${nm(g.turn)} is shooting the moon` : `${does(g.turn, 'win', 'wins')} the bid at ${g.high.amount}`}</h2><p>Choosing cards to throw out${call() ? ', naming trump and calling a card' : ' and naming trump'}.</p></div>`;
+    if (!myTurn()) return `<div class="panel"><h2>${g.moon ? `${nm(g.turn)} is shooting the moon` : `${does(g.turn, 'win', 'wins')} the bid at ${g.high.amount}`}</h2><p>Choosing cards to throw out${call() ? ', naming trump and calling a card' : ' and naming trump'}.</p></div>`;
     if (train?.stage === 2) return `<div class="strip"><span>${g.moon ? 'You are shooting the moon' : `You won the bid at ${g.high.amount}`}</span>${g.asked ? `<span>${nm(2)} called ${NAME[g.asked].toLowerCase()}</span>` : ''}${g.given ? `<span>${nm(g.sits)} gave you ${cardName(g.given)}</span>` : ''}</div>`;
     const need = E.toThrow(g), n = need - picks.length, hand = g.hands[ME];
     if (callStep) {
@@ -355,7 +378,7 @@ function middle() {
       <div class="cols" role="group" aria-label="Trump color">${E.COLORS.map(c => `<button class="${c}" data-color="${c}" id="t-${c}" aria-pressed="${color === c}" ${g.asked && g.asked !== c ? 'disabled style="opacity:.3"' : ''}>${NAME[c]}</button>`).join('')}</div>
       <button class="btn go" id="${call() ? 'toCall' : 'start'}" ${n || !color ? 'disabled' : ''}>${!color ? 'Choose a trump color' : call() ? `${NAME[color]} is trump. Next: call a card` : `Play with ${NAME[color].toLowerCase()} as trump`}</button>${E.canAsk(g) ? `<button class="btn" id="askTrump">Let ${nm(2)} call trump</button>` : ''}${E.canMoon(g) ? '<button class="link" id="askMoon">Shoot the moon</button>' : ''}</div>`;
   }
-  if (g.phase === 'passedOut') return `<div class="panel"><h2>Everyone passed</h2><p>The deal moves to ${nm(E.next(g.dealer))}.</p><button class="btn go" id="next">Deal again</button></div>`;
+  if (g.phase === 'passedOut') return `<div class="panel"><h2>Everyone passed</h2><p>The deal moves to ${nm(E.next(g.dealer))}.</p>${nextBtn('Deal again')}</div>`;
   const r = g.result, over = g.phase === 'gameOver', sg = n => n > 0 ? '+' + n : n < 0 ? '−' + -n : '0';
   const T = E.teams(g), b = T[r.bidder], took = r.got[b], rows = call() ? [0, 1, 2, 3] : [0, 1];
   const ws = g.winners || [g.winner];
@@ -364,21 +387,27 @@ function middle() {
     <p>${nm(r.bidder)} ${r.moon ? 'shot the moon' : `bid ${r.bid}`} in ${NAME[r.trump].toLowerCase()}${call() ? `, called ${cardName(r.called)}` : ''} and ${r.moon ? (r.made ? 'took every hand' : 'lost at least one hand') : `took ${took}`}${call() ? (r.alone ? ' alone' : ` with ${nm(r.partner)}`) : ''}.${call() ? ` The other ${r.alone ? 'three' : 'two'} took ${r.got[1 - b]}.` : ''}${g.early ? ` The game ends early because first and last are ${Math.max(...g.scores) - Math.min(...g.scores)} points apart.` : ''}</p>
     <table><thead><tr><th>${call() ? 'Player' : 'Side'}</th>${call() ? '' : '<th>Took</th>'}<th>Change</th><th>Score</th></tr></thead><tbody>${rows.map(t => `<tr><td>${call() ? nm(t) : team(t)}${call() && t === r.bidder ? ' (bidder)' : call() && t === r.partner ? ' (partner)' : ''}</td>${call() ? '' : `<td>${r.got[t]}</td>`}<td>${sg(r.change[t])}</td><td><strong>${neg(g.scores[t])}</strong></td></tr>`).join('')}</tbody></table>
     <div><p style="margin-bottom:6px">Thrown out: ${thrownPts()} points${g.cfg.kittyTo === 'last' ? ', which went with the last hand' : ''}</p><div class="row" style="gap:5px">${sorted(g.discards).map(c => card(c, { cls: 'mini' })).join('')}</div></div>
-    <div class="row"><button class="btn" id="rev">See every hand</button><button class="btn" id="revOther" ${lost().length || (g.claim && T[g.claim.seat] !== b) ? '' : 'disabled'}>See the hands ${midTeam(1 - b)} took</button><button class="btn go" id="${over ? 'again' : 'next'}">${over ? 'New game' : 'Next round'}</button></div></div>`;
+    <div class="row"><button class="btn" id="rev">See every hand</button><button class="btn" id="revOther" ${lost().length || (g.claim && T[g.claim.seat] !== b) ? '' : 'disabled'}>See the hands ${midTeam(1 - b)} took</button>${over ? (!net ? '<button class="btn go" id="again">New game</button>' : '<button class="btn go" id="bRoom">Back to the room</button>') : nextBtn('Next round')}</div></div>`;
 }
 
+// Online, the next cards are dealt once everyone at the table has pressed this.
+function nextBtn(label) {
+  if (!inGame()) return `<button class="btn go" id="next">${label}</button>`;
+  const w = net.waitingOn, me = !watching() && w.includes(ME);
+  return me ? `<button class="btn go" id="next">${label}</button>` : `<button class="btn" disabled>${w.length ? `Waiting for ${list(w.map(nm))}` : 'Dealing'}</button>`;
+}
 // Only the hand before the one on the table may be looked at again.
 const lastAt = () => { const i = g.tricks.length - (hold === true ? 2 : 1); return (g.phase === 'play' || hold === true) && i >= 0 ? i : null; };
 function render() {
   const focus = document.activeElement?.id;
-  const my = g.turn === ME && !hold;
+  const my = myTurn() && !hold;
   const n = g.scores.length;
   $('scores').className = n === 4 ? 'four' : '';
   $('scores').innerHTML = g.scores.map((x, t) => `<div class="sc"><span>${n === 4 ? nm(t) : team(t)}</span><b class="n">${neg(g.scores[t])}</b><i style="--w:${Math.max(0, Math.min(100, x / g.cfg.target * 100))}%"></i></div>`).join('');
   $('table').innerHTML = seat(1) + seat(2) + seat(3) + `<div id="mid">${middle()}</div>`;
-  const say = note || (my ? ({ ask: `Call trump for ${nm(2)}`, show: `Show ${nm(2)} a card`, give: `Give ${nm(2)} your best card`, redeal: 'Keep this hand?', bid: 'Your bid', kitty: callStep ? 'Call a card' : `Throw out ${E.toThrow(g)} and name trump`, play: g.trick.length ? 'Your turn' : 'Your lead' })[g.phase] : hold === 'claim' ? 'Cards on the table' : hold === 'kitty' ? 'Everyone sees the kitty' : hold ? `${does(g.tricks[g.tricks.length - 1].winner, 'take', 'takes')} the hand` : g.turn === null ? '' : `Waiting for ${nm(g.turn)}`);
+  const say = note || (my ? ({ ask: `Call trump for ${nm(2)}`, show: `Show ${nm(2)} a card`, give: `Give ${nm(2)} your best card`, redeal: 'Keep this hand?', bid: 'Your bid', kitty: callStep ? 'Call a card' : `Throw out ${E.toThrow(g)} and name trump`, play: g.trick.length ? 'Your turn' : 'Your lead' })[g.phase] : hold === 'claim' ? 'Cards on the table' : hold === 'kitty' ? 'Everyone sees the kitty' : hold ? `${does(g.tricks[g.tricks.length - 1].winner, 'take', 'takes')} the hand` : g.turn === null ? (g.phase === 'redeal' ? 'Looking for poor hands' : '') : `Waiting for ${nm(g.turn)}`);
   $('me').className = 'me' + (my ? ' on' : '');
-  $('me').innerHTML = `<p><strong>${say}</strong>${status(ME)}</p>${my && E.canClaim(E.view(g, ME)) ? '<button class="btn go" id="claim">Take the rest</button>' : ''}${lastAt() !== null && peek === null ? '<button class="btn" id="last">Last hand</button>' : ''}${g.hands[ME].length > 1 ? '<button class="btn" id="org">Organize</button>' : ''}${my && !train ? '<button class="btn" id="hint">Hint</button>' : hold === true && peek === null && train?.stage !== 2 ? '<button class="btn" id="skip">Continue</button>' : ''}`;
+  $('me').innerHTML = `<p><strong>${watching() ? `${nm(ME)}. ` : ''}${say}</strong>${status(ME)}</p>${my && !net?.sent && E.canClaim(E.view(g, ME)) ? '<button class="btn go" id="claim">Take the rest</button>' : ''}${lastAt() !== null && peek === null && !watching() ? '<button class="btn" id="last">Last hand</button>' : ''}${g.hands[ME].length > 1 && !watching() ? '<button class="btn" id="org">Organize</button>' : ''}${my && !train && !net ? '<button class="btn" id="hint">Hint</button>' : hold === true && peek === null && train?.stage !== 2 ? '<button class="btn" id="skip">Continue</button>' : ''}`;
   $('live').textContent = $('me').querySelector('strong').textContent;
   drawCoach();
   renderHand();
@@ -386,10 +415,10 @@ function render() {
 }
 function renderHand() {
   if (drag?.on) return;                                  // never redraw a card that is being dragged
-  const focus = document.activeElement?.id, my = g.turn === ME && !hold;
+  const focus = document.activeElement?.id, my = myTurn() && !hold;
   const ok = my && g.phase === 'play' ? E.legal(g.hands[ME], g.trick, g.trump) : null, hand = g.hands[ME].filter(c => hold !== 'kitty' || !g.kitty.includes(c));
   $('hand').className = hand.length > 10 ? 'many' : '';
-  $('hand').innerHTML = hand.map(c => card(c, { btn: true, off: ok && !ok.includes(c), pressed: my && g.phase === 'kitty' ? picks.includes(c) : undefined,
+  $('hand').innerHTML = hand.map(c => card(c, { btn: !watching(), off: ok && !ok.includes(c), pressed: my && g.phase === 'kitty' ? picks.includes(c) : undefined,
     cls: `${ok && !ok.includes(c) ? 'off' : ''} ${picks.includes(c) || tip === c || one === c ? 'up' : ''} ${g.phase === 'kitty' && my && g.kitty.includes(c) ? 'kit' : ''}` })).join('');
   if (focus) $(focus)?.focus({ preventScroll: true });
 }
@@ -397,17 +426,19 @@ function renderHand() {
 // Move the game on: draw it, then let the next computer player act.
 function go() {
   clearTimeout(timer);
+  if (net && !inGame()) return;                          // in a room, waiting for a game to start
   // A bot that keeps a poor hand says nothing about it.
-  while (g.phase === 'redeal' && g.turn !== ME) g = E.act(g, g.turn, E.bot(E.view(g, g.turn), set.levels[g.turn]));
-  if (g.phase === 'bid' && g.turn === ME) amount = Math.min(E.maxBid(g), g.high ? E.minBid(g) : E.usualBid(g));
-  for (const i of [1, 2, 3]) g.hands[i] = E.tidy(g.hands[i], E.habit(plain(i), set.levels[i]));
+  if (!net) while (g.phase === 'redeal' && g.turn !== ME) g = E.act(g, g.turn, E.bot(E.view(g, g.turn), set.levels[g.turn]));
+  if (g.phase === 'bid' && myTurn()) amount = Math.min(E.maxBid(g), g.high ? E.minBid(g) : E.usualBid(g));
+  if (!net) for (const i of [1, 2, 3]) g.hands[i] = E.tidy(g.hands[i], E.habit(plain(i), set.levels[i]));
   render(); save(); consider();
   const flight = fresh ? fly() : 0;
   if (hold === 'claim' || (hold === true && peek !== null)) return;   // the table waits until the last hand is put back
   if (hold === 'kitty') { timer = setTimeout(unhold, g.cfg.kittySeconds * 1000); return; }
   if (hold === true && train?.stage === 2) return;                     // the coach explains who took it, then waits for you
   if (hold) timer = setTimeout(unhold, flight + set.speed * 1.6);
-  else if (g.turn !== null && g.turn !== ME) timer = setTimeout(() => move(g.turn, E.bot(E.view(g, g.turn), set.levels[g.turn], Math.random, set.styles[g.turn])), flight ? flight + set.speed * .3 : set.speed * (g.phase === 'kitty' ? 1.8 : 1));
+  else if (net) { net.busy = Date.now() + flight; timer = setTimeout(nextState, flight); }
+  else if (g.turn !== null && !myTurn()) timer = setTimeout(() => move(g.turn, E.bot(E.view(g, g.turn), set.levels[g.turn], Math.random, set.styles[g.turn])), flight ? flight + set.speed * .3 : set.speed * (g.phase === 'kitty' ? 1.8 : 1));
 }
 // Show the last card leaving its place in the hand: it lifts, waits a moment, then crosses the table.
 function fly() {
@@ -429,8 +460,13 @@ function fly() {
 }
 function unhold() { if (hold === true && peek !== null) return; hold = false; fresh = null; go(); }
 function move(s, m) {
+  if (net) { sendMove(m); return; }
   const phase = g.phase, n = g.tricks.length, rect = s === ME && m.card ? $('c-' + m.card)?.getBoundingClientRect() : null;
   try { g = E.act(g, s, m); } catch (e) { note = e.message; render(); return; }
+  shown(m, phase, n, rect);
+}
+// After any move, clear what was being chosen, and stop to show anything everyone should see.
+function shown(m, phase, n, rect) {
   note = ''; adv = null; advKey = ''; plan = null; tip = null; picks = []; color = g.asked && g.phase === 'kitty' ? g.asked : null; callStep = false; called = null; fresh = null;
   if (m.type === 'play') { const p = (g.trick.length ? g.trick : g.tricks[g.tricks.length - 1].plays).slice(-1)[0]; fresh = { ...p, rect }; }
   one = null; moonAsk = false; if (m.type === 'nextRound' || m.type === 'claim') peek = null;
@@ -439,7 +475,8 @@ function move(s, m) {
 }
 function nextRound() {
   if (train && g.result) train.rounds++;
-  hold = false; fresh = null; move(ME, { type: 'nextRound' });
+  if (!net) { hold = false; fresh = null; }
+  move(ME, { type: 'nextRound' });
 }
 function newGame() {
   g = E.newGame(rules(), Math.floor(Math.random() * 4));
@@ -475,7 +512,7 @@ function review(other) {
     + `<p class="note">Cards are in the order played.${E.lastPoints(g.cfg, thrownPts()) ? ` The last hand includes ${[g.cfg.lastHand && 'its 20 points', g.cfg.kittyTo === 'last' && `the kitty's ${thrownPts()}`].filter(Boolean).join(' and ')}.` : ''}</p>`;
   $('dReview').showModal();
 }
-function arrange(hand) { g = E.act(g, ME, { type: 'arrange', hand }); renderHand(); save(); }
+function arrange(hand) { if (watching()) return; g = E.act(g, ME, { type: 'arrange', hand }); net?.line.send({ t: 'move', move: { type: 'arrange', hand } }); renderHand(); save(); }
 // Group the colors in the order you already have them, high to low; press again for low to high.
 function organize() {
   const hand = g.hands[ME], T = g.trump, of = c => c === 'bird' && !T ? 'z' : E.suit(c, T), cols = [...new Set(hand.map(of).filter(c => c !== 'z')), 'z'];
@@ -524,7 +561,7 @@ const coach = () => RoostCoach(plain, Object.fromEntries(E.COLORS.map(c => [c, N
 const keyNow = () => [g.round, g.phase, g.turn, g.bids.length, g.tricks.length, g.trick.length, g.moon].join();
 // Work out advice when it is the player's turn. It waits a moment so the table is drawn first.
 function consider() {
-  if (!train || hold || g.turn !== ME) return;
+  if (!train || net || hold || g.turn !== ME) return;
   const key = keyNow(); if (advKey === key) return;
   advKey = key; adv = null; plan = null;
   setTimeout(() => {
@@ -639,8 +676,9 @@ function tutTap(x) {
 const tutGo = i => { tu = { i, sel: [], done: false }; drawTut(); $('dTut').scrollTop = 0; };
 
 function tapCard(c) {
+  if (watching()) return;
   if (hold === true) { unhold(); return; }
-  if (g.turn !== ME || hold) return;
+  if (!myTurn() || hold) return;
   if (g.phase === 'show' || g.phase === 'give') { one = one === c ? null : c; note = ''; return render(); }
   if (g.phase === 'kitty') {
     plan = null;
@@ -655,6 +693,7 @@ document.addEventListener('click', e => {
   if (b.dataset.card) return tapCard(b.dataset.card);
   if (b.dataset.look) { const [k, x] = b.dataset.look.split(':'); set = { ...set, look: { ...set.look, [k]: x } }; paint(); render(); save(); $(b.id)?.focus(); return; }
   if (b.dataset.set) { set = { ...set, colors: { ...SETS[b.dataset.set][1] } }; fillColors(); paint(); render(); save(); return; }
+  if (b.dataset.room) return roomTap(b);
   if (b.dataset.q) return tutTap(b.dataset.q);
   if (b.dataset.tab) { callTab = b.dataset.tab; return render(); }
   if (b.dataset.call) { called = b.dataset.call; plan = null; note = ''; return render(); }
@@ -665,13 +704,15 @@ document.addEventListener('click', e => {
     start() { choose({ type: 'trump', trump: color, discards: picks, ...(call() ? { call: called } : {}) }); },
     toCall() { callStep = true; callTab = callTab || color; if (called && picks.includes(called)) called = null; note = ''; render(); }, back() { callStep = false; render(); },
     keep() { choose({ type: 'redeal', yes: false }); }, redeal() { choose({ type: 'redeal', yes: true }); },
-    next: nextRound, again: newGame, hint, skip: unhold, org: organize, claim() { move(ME, { type: 'claim' }); }, rev() { review(false); }, revOther() { review(true); }, putBack() { peek = null; if (hold === true) go(); else render(); }, last() { peek = lastAt(); render(); },
+    next: nextRound, again: newGame, hint, skip: unhold, org: organize, claim() { move(ME, { type: 'claim' }); }, rev() { review(false); }, revOther() { review(true); }, putBack() { if (net) { net.line.send({ t: 'peek', on: false }); return; } peek = null; if (hold === true) go(); else render(); }, last() { if (net) { net.line.send({ t: 'peek', on: true, at: lastAt() }); return; } peek = lastAt(); render(); },
     check() { choose({ type: 'check' }); }, askMoon() { moonAsk = true; render(); }, noMoon() { moonAsk = false; render(); }, moon() { choose({ type: 'moon' }); },
     askTrump() { choose({ type: 'ask' }); }, tellColor() { choose({ type: 'color', trump: color }); },
     showIt() { choose({ type: 'show', card: one }); }, giveIt() { choose({ type: 'give', card: one }); }, bSheet: sheet,
     bRules() { $('rules').innerHTML = rulesText(); $('dRules').showModal(); },
     bSet() { setup = !started(); fill(); $('dSet').showModal(); },
     bNew() { if (!setup) { setup = true; lock(); $('sTarget').focus(); return; } setup = false; readGame(); $('dSet').close(); newGame(); },
+    laterUpdate() { try { localStorage.setItem('roost-later', JSON.stringify({ version: b.dataset.version, at: Date.now() })); } catch {} $('update').hidden = true; },
+    bOnline: openRoom, bRoom: openRoom,
     bLearn: learn, bLearn2: learn, lOut: leaveTraining, l1() { $('dLearn').close(); tutGo(0); $('dTut').showModal(); }, l2() { startTraining(2); }, l2b() { startTraining(2); }, l3() { startTraining(3); }, toStage3() { startTraining(3); },
     tNext() { tutGo(tu.i + 1); }, tBack() { tutGo(tu.i - 1); }, tCheck() { tu.done = true; drawTut(); }, tSkip() { $('dTut').close(); if (!train) learn(); },
     doAdv() { move(ME, adv.move); }, doPlan() { move(ME, plan.m); }, undoPlan() { plan = null; tip = null; render(); }, tellMe() { showAdvice(); render(); }
@@ -714,11 +755,11 @@ function drawLooks() {
 $('sets').innerHTML = SETS.map(([n, c], i) => `<button type="button" class="btn" data-set="${i}">${E.COLORS.map(k => `<i style="background:${c[k]}"></i>`).join('')}${n}</button>`).join('');
 
 function learn() {
-  $('lOut').hidden = !train; $('l2').className = train?.stage === 2 ? 'on' : ''; $('l3').className = train?.stage === 3 ? 'on' : '';
+  $('lOut').hidden = !train; $('l2').hidden = $('l3').hidden = !!net; $('l2').className = train?.stage === 2 ? 'on' : ''; $('l3').className = train?.stage === 3 ? 'on' : '';
   $('dLearn').showModal();
 }
 function rulesText() {
-  const c = g.cfg, short = c.shortDeck, H = E.handSize(c), all = 180 + c.lastHand, q = c.redeal;
+  const c = net && !inGame() ? net.rules : g.cfg, short = c.shortDeck, H = E.handSize(c), all = 180 + c.lastHand, q = c.redeal;
   return `<h3>The deck</h3><p>${NAME.k}, ${NAME.r.toLowerCase()}, ${NAME.y.toLowerCase()} and ${NAME.g.toLowerCase()}, numbered 1, 5 and ${short ? '9' : '6'} to 14, plus the Bird: ${E.deckOf(c).length} cards. Each player gets ${H}, and 5 go to the kitty. The 1, which we call the ace, is the highest card of its color and beats the 14.</p>
 <table><thead><tr><th>Card</th><th>Points</th></tr></thead><tbody><tr><td>Bird</td><td>20</td></tr><tr><td>Each 1</td><td>15</td></tr><tr><td>Each 14 and each 10</td><td>10</td></tr><tr><td>Each 5</td><td>5</td></tr>${c.lastHand ? '<tr><td>Taking the last hand</td><td>20</td></tr>' : ''}<tr><td><strong>Every round</strong></td><td><strong>${all}</strong></td></tr></tbody></table>
 ${q?.on ? `<h3>Redeals</h3><p>Before the bidding, anyone whose hand has ${q.points} points or less ${q.join} nothing above a ${q.high} may show it and ask for a new deal. The same player deals again.</p>` : ''}
@@ -732,7 +773,7 @@ ${!call() && c.partnerTrump ? `<p>After picking up the kitty, the bid winner may
 <h3>How hands are held</h3><p>Your cards come in the order they were dealt. Drag them where you like, or press Organize; press it again to flip the order. With a keyboard, use Shift and the arrow keys. When someone plays, watch where the card comes from: most players keep each color together and in number order, so its place tells you something about what is left. Expert computer players watch your hand the same way. They never see your cards or know how you sort them; they only look for patterns. You see the other hands from the back, so their left is your right.</p>
 <h3>Scoring</h3><p>${call() ? `If the bidder and partner take at least the bid, the bidder scores ${c.scoreBid ? 'what was bid' : 'everything they took'} and the partner scores half. If not, the bidder loses the bid and the partner loses half of it. The other two split what they took. A bidder who plays alone goes up or down in full, and the other three split what they took. Shares are rounded up to the next 5, so +175 gives the partner +90 and −175 gives −85.` : `If the bidding side takes at least its bid, it scores ${c.scoreBid ? 'what it bid' : 'everything it took'}. If not, it loses the amount it bid. The other side always scores what it took.`}</p>
 <p>${c.mustTake ? `You can only win in a round where ${call() ? 'you' : 'your side'} took the bid. ${call() ? 'The bidder wins' : 'The bidding side wins'} by ending that round with ${c.target} points or more, even after going down, and even if someone else is higher.` : `The first ${call() ? 'player' : 'side'} with ${c.target} points or more wins. If more than one gets there in a round, the highest score wins, and a tie plays on.`}</p>${c.spread ? `<p>The game also ends early if first and last place are ${c.spreadBy || 1000} points or more apart. Whoever is ahead wins.</p>` : ''}
-<h3>About Roost</h3><p class="note">Roost is a free, open-source game. It is not made by, endorsed by or connected with Hasbro, Inc. ROOK is a registered trademark of Hasbro, Inc.</p>`;
+<h3>About Roost</h3>${APP ? `<p>This is version ${APP[2]}.</p>` : ''}<p class="note">Roost is a free, open-source game. It is not made by, endorsed by or connected with Hasbro, Inc. ROOK is a registered trademark of Hasbro, Inc.</p>`;
 }
 
 // The game's own rules are locked while it is being played.
@@ -740,6 +781,7 @@ const RULE_IDS = ['sPart', 'sTarget', 'sSpread', 'sSprBy', 'sMust', 'sScore', 's
 function lock() {
   const off = started() && !setup;
   for (const k of RULE_IDS) $(k).disabled = off || (/^sRe./.test(k) && !$('sRe').checked) || (k === 'sSec' && !$('sOpen').checked) || (k === 'sSprBy' && !$('sSpread').checked) || (['sCheck', 'sAsk'].includes(k) && $('sPart').value === 'call');
+  if (net) { $('gNote').textContent = net.playing ? 'Locked while this game is being played.' : net.host ? 'Everyone in the room plays by these.' : 'Only the host can change these.'; return; }
   $('gNote').textContent = off ? 'Locked while this game is being played.' : started() ? 'Choose the rules for the new game. Press Done instead to keep playing the current one.' : 'These are locked once a game starts.';
   $('bNew').textContent = off ? 'Set up a new game' : 'Deal a new game'; $('bNew').className = 'btn' + (off ? '' : ' go');
 }
@@ -753,7 +795,8 @@ function readGame() {
 const fillColors = () => { for (const c of E.COLORS) $('sC' + c).value = set.colors[c]; };
 function fill() {
   // While a game is on, show the rules it is being played with.
-  const c = started() ? { ...DEF, redeal: { ...DEF.redeal, on: false }, check: 'off', moon: 'off', ...g.cfg } : set, q = { ...DEF.redeal, ...c.redeal };
+  $('bNew').hidden = $('botSet').hidden = !!net;
+  const c = net ? net.rules : started() ? { ...DEF, redeal: { ...DEF.redeal, on: false }, check: 'off', moon: 'off', ...g.cfg } : set, q = { ...DEF.redeal, ...c.redeal };
   $('sPart').value = c.partners; $('sTarget').value = c.target; $('sSpread').checked = c.spread; $('sSprBy').value = c.spreadBy; $('sMust').checked = c.mustTake; $('sScore').value = c.scoreBid ? 'bid' : 'got';
   $('sDeck').value = c.shortDeck ? 'short' : 'full'; $('sTotal').value = c.lastHand; $('sKitty').value = c.kittyTo; $('sOpen').checked = c.openKitty; $('sSec').value = c.kittySeconds;
   $('sBird').value = c.birdRank; $('sCheck').value = c.check; $('sMoon').value = c.moon; $('sAsk').checked = !!c.partnerTrump;
@@ -769,14 +812,16 @@ $('dSet').addEventListener('input', e => {
     levels: [0, 1, 2, 3].map(i => i ? +$('sL' + i).value : 0), styles: [0, 1, 2, 3].map(i => i ? +$('sB' + i).value : 0), speed: +$('sSpeed').value, count: $('sCount').checked, names: [0, 1, 2, 3].map(i => $('sN' + i).value.trim()) };
   showLevel(); paint();
   // A bot with a new name or level holds its cards differently, so what others noticed about it no longer counts.
-  for (const i of [1, 2, 3]) {
+  if (!net) for (const i of [1, 2, 3]) {
     if (g.reads && (was.names[i] !== set.names[i] || was.levels[i] !== set.levels[i])) g.reads[i] = null;
     g.hands[i] = E.tidy(g.hands[i], E.habit(plain(i), set.levels[i]));
   }
+  if (net && !inGame()) { save(); return; }
   fresh = null; render(); save();
 });
 // Before a game is under way, closing the settings is enough to use the new rules.
 $('dSet').addEventListener('close', () => {
+  if (net) { setup = false; if (net.host && !net.playing) { readGame(); save(); net.line.send({ t: 'rules', rules: rules() }); } return; }
   if (setup && !started()) {
     readGame();
     const changed = Object.entries(rules()).some(([k, x]) => JSON.stringify(x) !== JSON.stringify(g.cfg[k]));
@@ -784,6 +829,227 @@ $('dSet').addEventListener('close', () => {
   }
   setup = false;
 });
+
+/* ---------- online ----------
+   net is set while in a room. The server keeps the game and sends each person what they may see.
+   net.game is true once a game is on and this person is playing or watching. */
+const SERVER = window.claude ? '' : window.ROOST_SERVER || '';
+const SITE = 'https://ab-kevin.github.io/Roost/';
+let me = { key: '', name: '', code: '', at: 0 }, roomErr = '', joining = false;
+const saveMe = () => { try { localStorage.setItem('roost-online', JSON.stringify(me)); } catch {} };
+function bootOnline() {
+  $('bOnline').hidden = !SERVER;
+  if (!SERVER) return;
+  try { me = { ...me, ...JSON.parse(localStorage.getItem('roost-online')) }; } catch {}
+  if (!me.key) { me.key = Array.from(crypto.getRandomValues(new Uint8Array(16)), x => x.toString(16).padStart(2, '0')).join(''); saveMe(); }
+  // A link such as ?room=BCDFG opens straight to that room, and a page closed mid-game goes back to it.
+  const asked = /[?&]room=([a-z]{5})\b/i.exec(location.search)?.[1].toUpperCase();
+  if (asked) { history.replaceState(null, '', location.pathname); if (asked !== me.code) { me.code = asked; me.at = 0; } }
+  if (me.code && me.name && Date.now() - me.at < 18e5) join(me.code); else if (asked) openRoom();
+}
+function openRoom() { roomErr = ''; drawRoom(); if (!$('dRoom').open) $('dRoom').showModal(); }
+
+async function create() {
+  if (!takeName()) return;
+  joining = true; roomErr = ''; drawRoom();
+  try { join(await RoostOnline.makeRoom(SERVER), true); } catch { joining = false; roomErr = 'Couldn’t reach the game server. Check your connection and try again.'; drawRoom(); }
+}
+function takeName() {
+  const n = $('rName')?.value.trim();
+  if (!n) { roomErr = 'Type your name first, so the others know who you are.'; drawRoom(); $('rName')?.focus(); return false; }
+  me.name = n; saveMe(); return true;
+}
+function join(code, made) {
+  joining = true; roomErr = '';
+  if (train) leaveTraining();
+  clearTimeout(timer);
+  const mine = { code, made, line: null, game: false, playing: false, host: false, rules: rules(), queue: [], n: -1, names: ['', '', '', ''], waitingOn: [], seat: null, sent: false, up: false, room: null };
+  mine.line = new RoostOnline.Connection(SERVER, code, me.key, me.name, {
+    state: m => { if (net === mine || pending === mine) gotState(mine, m); },
+    refused: why => { if (net !== mine) return; mine.sent = false; if (mine.game && !$('dRoom').open) { note = why; render(); } else { roomErr = why; drawRoom(); } },
+    ended: why => { if (net === mine || pending === mine) { leaveRoom(false); roomErr = why; openRoomKeep(); } },
+    link: how => { mine.up = how === 'open'; if (!mine.up) mine.sent = false; drawBar(); if ($('dRoom').open) drawRoom(); }
+  });
+  pending = mine;
+  drawRoom(); if (!$('dRoom').open) $('dRoom').showModal();
+}
+let pending = null;
+const openRoomKeep = () => { drawRoom(); if (!$('dRoom').open) $('dRoom').showModal(); };
+
+// Something changed in the room. The people and settings are used at once; the cards wait their turn to be shown.
+function gotState(at, m) {
+  if (net !== at) {                                       // the first word from the room
+    net = at; pending = null; joining = false; solo1 = g; hold = false; fresh = null; peek = null; note = '';
+    clearTimeout(timer);
+    me.code = at.code; if (at.made) net.line.send({ t: 'rules', rules: rules() });
+  }
+  const r = m.room, was = net.game, base = m.you.seat ?? 0, turn = i => (i - base + 4) % 4;
+  me.at = Date.now(); saveMe();
+  const moved = net.seat !== m.you.seat || net.watch !== m.you.watch;
+  Object.assign(net, { room: r, id: m.you.id, seat: m.you.seat, watch: m.you.watch, host: m.you.host, playing: r.playing, rules: r.rules, waitingOn: r.waitingOn.map(turn) });
+  net.names = [0, 1, 2, 3].map(i => r.seats[(i + base) % 4]?.name || 'Empty');
+  if (!m.g) {
+    net.game = false; net.queue = []; net.n = m.n; net.sent = false; hold = false; peek = null; fresh = null; clearTimeout(timer);
+    paint(); openRoomKeep(); drawBar(); return;
+  }
+  const next = { g: RoostOnline.turnTable(m.g, base), last: m.last && { ...m.last, seat: m.last.seat === undefined ? undefined : turn(m.last.seat) }, n: m.n, peek: m.peek };
+  net.game = true;
+  if (!was || moved || m.n > latest() + 1) {              // just arrived, or some of it was missed: show it as it stands
+    net.queue = []; put(next); hold = false; fresh = null; note = ''; picks = []; one = null; color = g.asked; callStep = false; called = null; moonAsk = false;
+    setPeek(m.peek); if (!was) $('dRoom').close(); go();
+  } else if (m.n > latest()) {
+    // Once the next cards are dealt, nobody is left looking at the last round.
+    if (m.last?.type === 'nextRound') { net.queue = []; hold = false; net.busy = 0; clearTimeout(timer); }
+    net.queue.push(next); setPeek(m.peek); nextState();
+  }
+  else { setPeek(m.peek); if (!hold && !net.queue.length) render(); }
+  drawBar(); if ($('dRoom').open) drawRoom();
+}
+const latest = () => net.queue.length ? net.queue[net.queue.length - 1].n : net.n;
+function setPeek(p) {
+  const was = peek; peek = p ? p.at : null;
+  if (was !== peek && hold === true) go(); else if (was !== peek) render();
+}
+// Keep this player's cards in the order they last put them, in case the server has not heard yet.
+function put(x) {
+  const old = net.seat !== null && net.n >= 0 && g.round === x.g.round && !['nextRound', 'deal'].includes(x.last?.type) ? g.hands[ME] : [];
+  if (old.length) { const at = c => { const i = old.indexOf(c); return i < 0 ? 99 : i; }; x.g.hands[ME].sort((a, b) => at(a) - at(b)); }
+  g = x.g; net.n = x.n; net.sent = false;
+}
+// Show the next thing that happened, once the last one has been seen.
+function nextState() {
+  if (!inGame() || hold || !net.queue.length || Date.now() < net.busy) return;
+  const x = net.queue.shift(), phase = g.phase, n = g.tricks.length, m = x.last || {};
+  const rect = m.type === 'play' && isMe(m.seat) ? $('c-' + m.card)?.getBoundingClientRect() : null;
+  if (drag) { document.querySelectorAll('#hand .drag').forEach(k => { k.style.transform = ''; k.classList.remove('drag'); }); drag = null; }
+  const keep = g.turn === x.g.turn && isMe(g.turn) ? { picks, color, one } : null, p = peek;
+  put(x);
+  if (m.type === 'nextRound' || m.type === 'deal') { hold = false; fresh = null; }
+  if (m.type === 'deal') $('dRoom').close();
+  shown(m, phase, n, rect); peek = p;
+  if (keep && !picks.length && g.phase === phase && phase !== 'play') { ({ picks, color, one } = keep); render(); }
+}
+function sendMove(m) {
+  if (watching() || net.sent) return;
+  if (!net.line.send({ t: 'move', move: m })) { note = 'Reconnecting. Try again in a moment.'; render(); return; }
+  net.sent = m.type !== 'nextRound'; note = '';
+  if (net.sent) renderHand();
+}
+function leaveRoom(tell) {
+  const at = net || pending; if (!at) return;
+  if (tell) at.line.send({ t: 'leave' });
+  at.line.stop();
+  joining = false; pending = null; me.code = ''; me.at = 0; saveMe();
+  if (net) { net = null; g = solo1; solo1 = null; hold = false; fresh = null; peek = null; note = ''; picks = []; one = null; color = null; callStep = false; called = null; moonAsk = false; fill(); go(); }
+  drawBar();
+}
+function drawBar() {
+  $('bar').hidden = !net; $('bOnline').hidden = !SERVER || !!net; $('bLearn').hidden = !!net;
+  if (!net) return;
+  const w = net.room.watchers;
+  $('bar').innerHTML = `${net.up ? '' : '<span class="lost" role="status">Reconnecting</span>'}<button id="bRoom">Room ${net.code}</button>${net.room.link ? `<a href="${esc(net.room.link)}" target="_blank" rel="noopener">Join the call</a>` : ''}<span>${w.length ? `${w.length} watching: ${esc(w.join(', '))}` : 'Nobody is watching'}</span>`;
+}
+
+/* ---------- the room screen ---------- */
+function rulesLine(c) {
+  return [c.partners === 'call' ? 'Call partner' : 'Set partners', `${c.target} points to win`, c.shortDeck && 'no 6s, 7s or 8s', c.mustTake && 'you must take the bid to win', c.openKitty && 'open kitty', !c.lastHand && '180-point rounds'].filter(Boolean).join(', ') + '.';
+}
+function drawRoom() {
+  // Typing should not be interrupted by someone else sitting down.
+  const f = document.activeElement, typed = {}, focus = f?.id && $('dRoom').contains(f) ? [f.id, f.selectionStart, f.selectionEnd] : null;
+  $('room').querySelectorAll('input[type=text],input[type=url]').forEach(x => { typed[x.id] = x.value; });
+  const err = `<p class="err" role="alert">${esc(roomErr)}</p>`;
+  if (!net) {
+    $('hO').textContent = joining ? 'Joining' : 'Play online';
+    $('room').innerHTML = joining ? `<p>Connecting to the room.</p><div class="end"><button class="btn" data-room="quit">Cancel</button></div>` : `<p>Play with friends, with computer players in any empty seats.</p>
+      <div class="field"><label for="rName">Your name</label><div><input type="text" id="rName" maxlength="14" autocomplete="nickname" value="${esc(typed.rName ?? me.name)}"></div></div>
+      <div class="field"><label for="rCode">Room code from a friend</label><div><input type="text" id="rCode" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(typed.rCode ?? me.code)}"><button class="btn go" data-room="join">Join room</button></div></div>
+      ${roomErr ? err : ''}<div class="end"><button class="btn" data-room="close">Close</button><button class="btn" data-room="create">Make a new room</button></div>`;
+  } else {
+    const r = net.room, host = net.host, over = !r.playing || r.over, seated = net.seat !== null, setP = r.rules.partners !== 'call';
+    $('hO').textContent = r.playing && !r.over ? 'The room' : 'Choose your seats';
+    const chair = i => {
+      const x = r.seats[i], mine = net.seat === i, act = (what, label, go) => `<button class="btn${go ? ' go' : ''}" data-room="${what}" data-n="${i}">${label}</button>`;
+      const canSit = !mine && (!x || x.bot || x.sub) && (!r.playing || (x && !seated)) ;
+      const sit = canSit ? act('sit', x ? 'Take this seat' : 'Sit here', !x && !seated) : '';
+      if (!x) return `<div class="chair"><span>Seat ${i + 1} is empty</span>${sit}${host ? act('bot', 'Add a computer') : ''}</div>`;
+      const pick = (k, names, v) => `<select data-pick="${k}" data-n="${i}" id="p${k}${i}" aria-label="${k === 'level' ? 'Skill' : 'Bidding'} of ${esc(x.name)}">${names.map((n, j) => `<option value="${j + 1}" ${j + 1 === v ? 'selected' : ''}>${n}</option>`).join('')}</select>`;
+      if (x.bot) return `<div class="chair"><span><strong>${esc(x.name)}</strong><small>Computer${host ? '' : `, ${E.LEVELS[x.level - 1].toLowerCase()}, ${E.STYLES[x.style - 1].toLowerCase()} bidding`}</small></span>${host ? pick('level', E.LEVELS, x.level) + pick('style', E.STYLES, x.style) : ''}${sit}${host && !r.playing ? act('unbot', 'Remove') : ''}</div>`;
+      return `<div class="chair"><span><strong>${esc(x.name)}</strong><small>${[mine && 'You', !x.on && (x.sub ? 'Away. A computer is playing for them' : 'Lost their connection')].filter(Boolean).join(', ')}</small></span>${mine ? act('stand', r.playing && !r.over ? 'Give a computer my cards' : 'Get up') : ''}${host && !x.on && !x.sub && r.playing ? act('sub', 'Let a computer play') : ''}${sit}</div>`;
+    };
+    const full = r.seats.every(Boolean), w = r.watchers;
+    $('room').innerHTML = `<div class="codeline"><p id="code" aria-label="Room code ${net.code.split('').join(' ')}">${net.code}</p><button class="btn" data-room="share">${navigator.share ? 'Send the link' : 'Copy the link'}</button></div>
+      ${net.up ? '' : '<p class="err" role="status">Reconnecting</p>'}${roomErr ? err : ''}
+      ${setP ? `<div class="pair">${chair(0)}${chair(2)}</div><div class="pair b">${chair(1)}${chair(3)}</div><p class="note">Partners are listed together.</p>` : `<div class="pair">${[0, 1, 2, 3].map(chair).join('')}</div>`}
+      ${r.waiting.length ? `<p>Here, but without a seat: ${esc(r.waiting.join(', '))}</p>` : ''}
+      <h3>Spectators</h3><p>${w.length ? `${w.length} watching: ${esc(w.join(', '))}.` : r.watching ? 'Nobody is watching.' : 'The host has turned spectators off.'} ${r.watching ? 'Spectators see every hand.' : ''}</p>
+      ${r.watching && net.watch ? '<button class="btn" data-room="unwatch">Stop watching</button>' : r.watching && (!seated || !r.playing) ? `<button class="btn" data-room="watch">Watch instead of playing</button>` : ''}
+      ${host ? `<label class="tick"><input type="checkbox" id="rWatch" ${r.watching ? 'checked' : ''}>Allow spectators</label>` : ''}
+      <h3>Rules</h3><p>${rulesLine(r.rules)}</p><button class="btn" data-room="rules">${host && !r.playing ? 'Change the rules' : 'See all the rules'}</button>
+      ${host ? `<h3>Video call</h3><div class="field"><label for="rLink">Paste a call link for everyone to use</label><div><input type="url" id="rLink" placeholder="https://" maxlength="300" value="${esc(typed.rLink ?? r.link)}"><button class="btn" data-room="link">Save</button></div></div>` : r.link ? `<h3>Video call</h3><a class="btn" href="${esc(r.link)}" target="_blank" rel="noopener">Join the call</a>` : ''}
+      <div class="end"><button class="btn" data-room="quit">Leave the room</button>${host && r.playing ? `<button class="btn" data-room="end">${r.over ? 'Clear the table' : 'End this game'}</button>` : ''}${net.game ? `<button class="btn ${r.over && host ? '' : 'go'}" data-room="close">Back to the table</button>` : ''}${host && over ? `<button class="btn go" data-room="start" ${full ? '' : 'disabled'}>${full ? 'Start the game' : 'Fill every seat to start'}</button>` : ''}</div>
+      ${!host && over ? `<p class="note">${esc(r.host)} is the host and starts the game.</p>` : ''}`;
+  }
+  if (focus && $(focus[0])) { $(focus[0]).focus({ preventScroll: true }); if (focus[1] !== null && focus[1] !== undefined) try { $(focus[0]).setSelectionRange(focus[1], focus[2]); } catch {} }
+}
+let sure = '';                                           // things that would upset a game are asked twice
+function roomTap(b) {
+  const what = b.dataset.room, n = +b.dataset.n, send = m => { roomErr = ''; if (!net.line.send(m)) { roomErr = 'Reconnecting. Try again in a moment.'; drawRoom(); } };
+  const busy = net?.playing && !net.room.over;
+  if (busy && (what === 'end' || what === 'stand' || (what === 'quit' && net.seat !== null)) && sure !== what) {
+    sure = what; b.textContent = { end: 'End it for everyone?', stand: 'Yes, get up', quit: 'Leave, and let a computer play?' }[what];
+    setTimeout(() => { if (sure === what) { sure = ''; if ($('dRoom').open) drawRoom(); } }, 4000); return;
+  }
+  sure = '';
+  ({
+    create, close() { $('dRoom').close(); },
+    join() { const c = $('rCode').value.trim().toUpperCase(); if (!takeName()) return; if (!/^[A-Z]{5}$/.test(c)) { roomErr = 'A room code has five letters.'; drawRoom(); return; } join(c); },
+    quit() { leaveRoom(true); $('dRoom').close(); },
+    sit() { send({ t: 'sit', seat: n }); }, stand() { send({ t: 'stand' }); }, bot() { send({ t: 'bot', seat: n }); }, unbot() { send({ t: 'bot', seat: n, on: false }); }, sub() { send({ t: 'sub', seat: n }); },
+    watch() { send({ t: 'watch', on: true }); }, unwatch() { send({ t: 'watch', on: false }); }, start() { send({ t: 'start' }); }, end() { send({ t: 'end' }); },
+    link() { send({ t: 'link', link: $('rLink').value.trim() }); $('rLink').blur(); },
+    rules() { if (net.host && !net.playing) { fill(); $('dSet').showModal(); } else { $('rules').innerHTML = rulesText(); $('dRules').showModal(); } },
+    async share() {
+      const url = `${SITE}?room=${net.code}`, text = `Play Roost with me. The room code is ${net.code}.`;
+      try { if (navigator.share) await navigator.share({ text, url }); else { await navigator.clipboard.writeText(`${text} ${url}`); b.textContent = 'Copied'; } }
+      catch (e) { if (e.name !== 'AbortError') { roomErr = `Give your friends this code: ${net.code}`; drawRoom(); } }
+    }
+  })[what]?.();
+}
+$('dRoom').addEventListener('change', e => {
+  const t = e.target;
+  if (t.id === 'rWatch') net.line.send({ t: 'watching', on: t.checked });
+  if (t.dataset.pick) net.line.send({ t: 'bot', seat: +t.dataset.n, level: +$('plevel' + t.dataset.n).value, style: +$('pstyle' + t.dataset.n).value });
+});
+$('dRoom').addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || !['rCode', 'rName', 'rLink'].includes(e.target.id)) return;
+  e.preventDefault(); $('room').querySelector(e.target.id === 'rLink' ? '[data-room=link]' : '[data-room=join]').click();
+});
+// There is no table to go back to until the game starts.
+$('dRoom').addEventListener('cancel', e => { if ((net && !net.game) || joining) e.preventDefault(); });
+$('dRoom').addEventListener('close', () => { if (net && !net.game) setTimeout(() => { if (net && !net.game && !$('dRoom').open) openRoom(); }, 0); });
+
+/* ---------- updates ----------
+   The website always has the newest version. The Android, Windows and Mac apps carry their own copy,
+   and say so in the browser name they give, such as RoostAndroid/1.2.0. When one opens, it asks GitHub
+   what the newest release is. It stays quiet if that fails or there is nothing new. */
+const REPO = 'AB-Kevin/Roost';
+const APP = /Roost(Android|Windows|Mac)\/(\d+\.\d+\.\d+)/.exec(navigator.userAgent);
+const FILES = { Android: 'Roost.apk', Windows: 'Roost-Setup.exe', Mac: 'Roost.dmg' };
+const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i]; return false; };
+async function checkUpdate() {
+  if (!APP) return;
+  try {
+    const [, system, mine] = APP, r = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { headers: { Accept: 'application/vnd.github+json' } });
+    if (!r.ok) return;
+    const tag = String((await r.json()).tag_name || ''), latest = /^v(\d+\.\d+\.\d+)$/.exec(tag)?.[1];
+    if (!latest || !newer(latest, mine)) return;
+    let later = {}; try { later = JSON.parse(localStorage.getItem('roost-later')) || {}; } catch {}
+    if (later.version === latest && Date.now() - later.at < 3 * 864e5) return;      // asked again after three days
+    $('update').innerHTML = `<strong>Roost ${latest} is ready.</strong><span>You have ${mine}. Your game and settings stay.</span><a class="btn go" id="getUpdate" target="_blank" rel="noopener" href="https://github.com/${REPO}/releases/download/v${latest}/${FILES[system]}">Download</a><button class="btn" id="laterUpdate" data-version="${latest}">Later</button>`;
+    $('update').hidden = false;
+  } catch {}
+}
 
 function boot(d) {
   if (!d?.g) try { d = JSON.parse(localStorage.getItem(KEY) || localStorage.getItem(OLD_KEY)); } catch {}
@@ -800,7 +1066,7 @@ function boot(d) {
   }
   train = d?.train || null;
   g = d?.g || E.newGame(rules(), 3);
-  fill(); go();
+  fill(); go(); checkUpdate(); bootOnline();
 }
 // Installed copies keep working without a connection.
 if ('serviceWorker' in navigator && !window.claude && (location.protocol === 'https:' && location.host !== 'appassets.androidplatform.net' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});

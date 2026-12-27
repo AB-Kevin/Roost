@@ -6,8 +6,8 @@
   "license": "MIT",
   "scripts": {
     "start": "npx --yes serve web",
-    "test": "node test/coach.test.js && node test/rules.test.js",
-    "preversion": "node test/coach.test.js 10",
+    "test": "node server/test/room.test.js && node test/coach.test.js && node test/rules.test.js",
+    "preversion": "node server/test/room.test.js && node test/coach.test.js 10",
     "postversion": "git push --follow-tags"
   }
 }

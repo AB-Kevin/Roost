@@ -10,16 +10,19 @@ A bidding card game for four, played with four colors of cards and one wild Bird
 - Training mode: a tutorial, then a coach that explains every move
 - Tables, card designs and colors to choose from
 
-It's free, has no ads, collects nothing, and works without a connection.
+It's free, has no ads and collects nothing. Everything except online rooms works without a connection.
 
 ## Get it
 
 - **In a browser:** open [ab-kevin.github.io/Roost](https://ab-kevin.github.io/Roost/).
-- **Windows and Mac:** open the website in Chrome or Edge and choose Install from the address bar. In Safari on a Mac, choose File, then Add to Dock.
+- **Windows:** download `Roost-Setup.exe` from [Releases](../../releases/latest) and open it. If Windows says it protected your PC, choose More info, then Run anyway. It says that because the app isn't signed with a paid certificate.
+- **Mac:** download `Roost.dmg` from [Releases](../../releases/latest), open it and drag Roost to Applications. The first time you open Roost, your Mac will refuse. Go to System Settings > Privacy & Security, scroll down and choose Open Anyway.
 - **Android:** download `Roost.apk` from [Releases](../../releases/latest) and open it. Your phone will ask you to allow installs from your browser.
 - **iPhone and iPad:** open the website in Safari, tap Share, then Add to Home Screen.
 
-Games and settings are saved on your own device.
+The apps tell you when a new version is out. The website is always the newest version.
+
+Games and settings are saved on your own device. In an online room, the server keeps the names people typed and the game being played, and deletes them after a day without use.
 
 ## How it's put together
 
@@ -28,11 +31,13 @@ Games and settings are saved on your own device.
 | `web/engine.js` | The rules and the computer players. No page code, so a game server can use it too. |
 | `web/coach.js` | Turns the expert player's thinking into plain sentences for training mode. |
 | `web/index.html` | The table, settings and tutorial. |
+| `web/online.js` | The connection to an online room. |
 | `android/` | A small Android app that shows the `web` folder. |
+| `desktop/` | The Windows and Mac app, which shows the `web` folder too. |
+| `server/` | Online rooms. See [server/README.md](server/README.md) to set it up. |
 | `test/` | Plays thousands of rounds and checks the rules after each one. |
-| `docs/online-play.md` | Plans for playing with friends online. |
 
-There's nothing to build for the website. To try it on your computer, run `npm start` and open the address it shows. To run the tests, use `npm test`. It takes about ten minutes.
+There's nothing to build for the website. To try it on your computer, run `npm start` and open the address it shows. For the desktop app, run `npm install` and `npm start` in the `desktop` folder. To run the tests, use `npm test`. It takes about ten minutes.
 
 ## Setting up the project on GitHub
 
@@ -51,9 +56,9 @@ npm version patch     # 1.0.0 to 1.0.1, for fixes
 npm version minor     # 1.0.0 to 1.1.0, for new features
 ```
 
-That sets the version, tags it and pushes it. GitHub then builds the Android app and adds it to Releases, which takes a few minutes. Nothing is published to npm.
+That sets the version, tags it and pushes it. GitHub then builds the Android, Windows and Mac apps and adds them to Releases, which takes about ten minutes. Nothing is published to npm.
 
-To build the Android app without releasing it, open Actions > Release > Run workflow on GitHub, and download **Roost.apk** from the finished run.
+To build the apps without releasing them, open Actions > Release > Run workflow on GitHub, and download them from the finished run.
 
 ## Not connected with Hasbro
 

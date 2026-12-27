@@ -1,6 +1,9 @@
 package app.roost.cardgame;
 
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.graphics.Insets;
 import android.os.Build;
 import android.os.Bundle;
@@ -14,7 +17,7 @@ import android.widget.FrameLayout;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 
-/** Shows the game, which is packed inside the app. It asks for no permissions and never goes online. */
+/** Shows the game, which is packed inside the app. */
 public class MainActivity extends Activity {
     /** Android reserves this address for pages that come from inside an app. */
     private static final String HOST = "appassets.androidplatform.net";
@@ -32,6 +35,8 @@ public class MainActivity extends Activity {
         web.getSettings().setDomStorageEnabled(true);          // keeps the saved game and settings
         web.getSettings().setAllowFileAccess(false);
         web.getSettings().setAllowContentAccess(false);
+        // The page reads this to know which version of the app it is running in.
+        web.getSettings().setUserAgentString(web.getSettings().getUserAgentString() + " RoostAndroid/" + version());
         web.setWebViewClient(new Files());
         frame.addView(web, new FrameLayout.LayoutParams(-1, -1));
         frame.setOnApplyWindowInsetsListener((view, insets) -> {
@@ -40,6 +45,14 @@ public class MainActivity extends Activity {
         });
         setContentView(frame);
         web.loadUrl("https://" + HOST + "/index.html");
+    }
+
+    private String version() {
+        try {
+            return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+        } catch (PackageManager.NameNotFoundException impossible) {
+            return "dev";
+        }
     }
 
     /** Keeps the game clear of the status bar, camera notch and navigation buttons. */
@@ -76,16 +89,25 @@ public class MainActivity extends Activity {
                 try {
                     return new WebResourceResponse(type(path), "utf-8", getAssets().open(path.substring(1)));
                 } catch (IOException missing) {
-                    // falls through to the empty answer below
+                    // answered below
                 }
+                return new WebResourceResponse("text/plain", "utf-8", 404, "Not found", null, new ByteArrayInputStream(new byte[0]));
             }
-            return new WebResourceResponse("text/plain", "utf-8", 404, "Not found", null, new ByteArrayInputStream(new byte[0]));
+            return null;    // anything else is fetched from the internet as usual
         }
 
-        /** The app only ever shows its own page. */
+        /** The app only ever shows its own page. Links to other sites, such as downloads, open in the browser. */
         @Override
         public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-            return !HOST.equals(request.getUrl().getHost());
+            if (HOST.equals(request.getUrl().getHost())) return false;
+            if ("https".equals(request.getUrl().getScheme())) {
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, request.getUrl()));
+                } catch (ActivityNotFoundException noBrowser) {
+                    // nothing on this device can open it
+                }
+            }
+            return true;
         }
     }
 

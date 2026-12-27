@@ -1,0 +1,27 @@
+{
+  "name": "roost-desktop",
+  "productName": "Roost",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Roost, a bidding card game for four.",
+  "author": "AB-Kevin",
+  "license": "MIT",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "app.roost.cardgame",
+    "files": ["main.js", { "from": "../web", "to": "web" }],
+    "electronLanguages": ["en", "en-US"],
+    "win": { "target": "nsis" },
+    "nsis": { "artifactName": "Roost-Setup.${ext}" },
+    "mac": { "target": { "target": "dmg", "arch": "universal" }, "category": "public.app-category.card-games", "identity": "-", "hardenedRuntime": false },
+    "dmg": { "artifactName": "Roost.${ext}" }
+  }
+}

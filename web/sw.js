@@ -1,6 +1,6 @@
 // Always uses the newest version when online, and the last saved copy when not.
 const CACHE = 'roost';
-const FILES = ['./', 'index.html', 'engine.js', 'coach.js', 'manifest.webmanifest', 'fonts/fonts.css',
+const FILES = ['./', 'index.html', 'engine.js', 'coach.js', 'server.js', 'online.js', 'manifest.webmanifest', 'fonts/fonts.css',
   'fonts/zilla-slab-latin-600-normal.woff2', 'fonts/zilla-slab-latin-700-normal.woff2',
   'fonts/karla-latin-400-normal.woff2', 'fonts/karla-latin-600-normal.woff2', 'fonts/karla-latin-700-normal.woff2',
   'icons/icon-192.png', 'icons/icon-512.png'];
