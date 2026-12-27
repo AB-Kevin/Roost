@@ -1,6 +1,8 @@
 name: Release
 
 # Push a tag such as v1.0.0 to build the Android, Windows and Mac apps and publish them as a release.
+# If one of them can't be built, the others are published anyway. To add the missing one later, open
+# the run on GitHub and choose Re-run failed jobs.
 # Run it by hand to build the apps without publishing anything.
 on:
   push:
@@ -58,7 +60,8 @@ jobs:
       matrix:
         include:
           - { os: windows-latest, target: --win, file: Roost-Setup.exe }
-          - { os: macos-latest, target: --mac, file: Roost.dmg }
+          # An Intel Mac, because GitHub often has none of the newer ones free. The app works on both kinds.
+          - { os: macos-15-intel, target: --mac, file: Roost.dmg }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     defaults:
@@ -84,7 +87,7 @@ jobs:
           if-no-files-found: error
 
   publish:
-    if: github.ref_type == 'tag'
+    if: always() && github.ref_type == 'tag'      # even if one of the apps failed
     needs: [android, desktop]
     runs-on: ubuntu-latest
     permissions:
@@ -95,10 +98,19 @@ jobs:
         with:
           path: apps
           merge-multiple: true
+          skip-decompress: true    # an Android app is a kind of zip, so keep it whole
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          ls -l apps
-          gh release create "$GITHUB_REF_NAME" apps/Roost.apk apps/Roost-Setup.exe apps/Roost.dmg \
-            --title "Roost ${GITHUB_REF_NAME#v}" --generate-notes --verify-tag
+          files=()
+          for f in Roost.apk Roost-Setup.exe Roost.dmg; do
+            if [ -s "apps/$f" ]; then files+=("apps/$f"); else echo "::warning::$f was not built, so it is not in this release yet."; fi
+          done
+          if [ ${#files[@]} -eq 0 ]; then echo "::error::None of the apps were built, so there is nothing to publish."; exit 1; fi
+          # When this runs again for a missing app, the release is already there.
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "${files[@]}" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" "${files[@]}" --title "Roost ${GITHUB_REF_NAME#v}" --generate-notes --verify-tag
+          fi

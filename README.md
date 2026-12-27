@@ -56,7 +56,7 @@ npm version patch     # 1.0.0 to 1.0.1, for fixes
 npm version minor     # 1.0.0 to 1.1.0, for new features
 ```
 
-That sets the version, tags it and pushes it. GitHub then builds the Android, Windows and Mac apps and adds them to Releases, which takes about ten minutes. Nothing is published to npm.
+That sets the version, tags it and pushes it. GitHub then builds the Android, Windows and Mac apps and adds them to Releases, which takes about ten minutes. If one of them fails, the others are still published. To add the missing one, open the run under Actions and choose **Re-run failed jobs**. Nothing is published to npm.
 
 To build the apps without releasing them, open Actions > Release > Run workflow on GitHub, and download them from the finished run.
 

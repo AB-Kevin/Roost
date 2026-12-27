@@ -16,7 +16,7 @@ You need a free Cloudflare account, with no payment card, and [Node.js](https://
 
    The first command that needs it opens your browser to sign in. The first deploy may ask you to pick a name for your `workers.dev` address.
 2. It prints an address such as `https://roost.your-name.workers.dev`. Open it. It should say that the server is running.
-3. Put that address in `web/server.js`, then commit and push. An **Online** button appears on the website. The apps get it with their next release.
+3. Put that address in `web/server.js`, between the two quote marks, then commit and push. An **Online** button appears on the website. The apps get it with their next release.
 
 If your website is somewhere other than `ab-kevin.github.io`, change the list called `HOMES` in `src/index.js`. Only pages on that list may use the server.
 
