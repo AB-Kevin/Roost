@@ -64,6 +64,7 @@ nav button{min-height:44px;padding:0 10px;border:0;background:none;color:#fff;fo
 .open .k{--c:var(--k);--t:var(--kt)}.open .r{--c:var(--r);--t:var(--rt)}.open .y{--c:var(--y);--t:var(--yt)}.open .g{--c:var(--g);--t:var(--gt)}.open .bird{--c:#dbe7f2;--t:#13263a}
 .say{display:inline-block;min-height:22px;font-size:15px}
 .say.bid{background:#fff;color:var(--ink);border-radius:4px;padding:0 8px;font-weight:700}
+.odds{display:flex;align-items:center;gap:10px;justify-content:center;width:min(100%,420px);font-weight:600;align-self:start}.odds i{flex:1;max-width:150px;height:10px;border-radius:5px;background:#ffffff2e;overflow:hidden}.odds i::after{content:'';display:block;height:100%;width:var(--w);background:var(--sun);transition:width .4s}
 #mid{grid-column:1/-1;display:grid;place-items:center;position:relative;padding-bottom:6px}
 .trick{position:relative;width:250px;height:236px}
 .trick .card{position:absolute;left:calc(50% - 34px);top:calc(50% - 47px)}
@@ -180,7 +181,7 @@ summary{min-height:44px;padding-top:10px;cursor:pointer;font-weight:600}.scroll{
 <div class="stage"><button id="l1"><b>1</b><strong>Tutorial</strong><span>The basic rules, with a few cards to try.</span></button><button id="l2"><b>2</b><strong>The coach decides</strong><span>Play a real game. The coach suggests every move and explains why.</span></button><button id="l3"><b>3</b><strong>You decide</strong><span>You choose first. The coach tells you what’s good or bad about it before you commit.</span></button></div>
 <form method="dialog"><button class="btn" id="lOut" type="button">Leave training</button><button class="btn go">Close</button></form></dialog>
 <dialog id="dTut" aria-labelledby="hU"><div id="tut"></div></dialog>
-<dialog id="dSheet" aria-labelledby="hS"><h2 id="hS">Score sheet</h2><div id="sheet"></div><form method="dialog"><button class="btn go">Back to the table</button></form></dialog>
+<dialog id="dSheet" aria-labelledby="hS"><h2 id="hS">Score sheet</h2><div id="sheet"></div><div id="record"></div><form method="dialog"><button class="btn go">Back to the table</button></form></dialog>
 <dialog id="dReview" aria-labelledby="hV"><h2 id="hV">Every hand this round</h2><div id="review"></div><form method="dialog"><button class="btn go">Close</button></form></dialog>
 <dialog id="dRules" aria-labelledby="hR"><h2 id="hR">How we play</h2>
 <div id="rules"></div>
@@ -333,7 +334,7 @@ function middle() {
     return `${old ? `<div class="peek"><strong>Last hand: ${does(old.winner, 'took', 'took')} it</strong><span>${old.plays.map(p => card(p.card, { cls: 'mini' + (p.seat === old.winner ? ' win' : '') })).join('')}</span>${watching() ? '' : '<button class="btn go" id="putBack">Put it back</button>'}</div>` : ''}<div class="strip"><span>Trump <i class="dot" style="background:var(--${g.trump})"></i><strong>${NAME[g.trump]}</strong></span><span>${g.moon ? `${does(who, 'are', 'is')} shooting the moon` : `${nm(who)} bid ${g.high.amount}`}</span>
       ${call() ? `<span>Called ${cardName(g.called)}</span><span>Partner: ${mate === who && (seenCall || isMe(who) || watching()) ? `none, ${isYou(who) ? 'you’re' : `${nm(who)} is`} alone` : seenCall ? nm(mate) : isMe(mate) ? 'you, in secret' : watching() && mate !== null ? `${nm(mate)}, in secret` : 'not known yet'}</span>` : ''}
       ${set.count ? `<span>Taken: ${call() ? [0, 1, 2, 3].map(i => `${nm(i)} ${won(i)}`).join(', ') : `${watching() ? team(0) : 'us'} ${won(0) + won(2)}, ${watching() ? team(1) : 'them'} ${won(1) + won(3)}`}</span>` : ''}</div>
-      <div class="trick">${plays.map(p => card(p.card, { cls: `s${p.seat} ${hold && p.seat === last.winner ? 'win' : ''} ${p.card === fresh?.card ? 'new' : ''}` })).join('')}</div>`;
+      ${oddsLine()}<div class="trick">${plays.map(p => card(p.card, { cls: `s${p.seat} ${hold && p.seat === last.winner ? 'win' : ''} ${p.card === fresh?.card ? 'new' : ''}` })).join('')}</div>`;
   }
   if (g.phase === 'redeal') {
     if (!myTurn()) return '';
@@ -364,7 +365,7 @@ function middle() {
       <div class="row"><button class="btn" id="pass">Pass</button>${E.canCheck(g) ? `<button class="btn" id="check">${g.cfg.check === 'take' ? `Check: take it at ${h.amount}` : 'Check'}</button>` : ''}<button class="btn go" id="bid" ${lo > E.maxBid(g) ? 'disabled' : ''}>Bid ${amount}</button></div>${E.canMoon(g) ? '<button class="link" id="askMoon">Shoot the moon</button>' : ''}</div>`;
   }
   if (g.phase === 'kitty') {
-    if (!myTurn()) return `<div class="panel"><h2>${g.moon ? `${nm(g.turn)} is shooting the moon` : `${does(g.turn, 'win', 'wins')} the bid at ${g.high.amount}`}</h2><p>Choosing cards to throw out${call() ? ', naming trump and calling a card' : ' and naming trump'}.</p></div>`;
+    if (!myTurn()) return `<div class="panel"><h2>${g.moon ? `${nm(g.turn)} is shooting the moon` : `${does(g.turn, 'win', 'wins')} the bid at ${g.high.amount}`}</h2><p>Choosing cards to throw out${call() ? ', naming trump and calling a card' : ' and naming trump'}.</p>${oddsLine()}</div>`;
     if (train?.stage === 2) return `<div class="strip"><span>${g.moon ? 'You are shooting the moon' : `You won the bid at ${g.high.amount}`}</span>${g.asked ? `<span>${nm(2)} called ${NAME[g.asked].toLowerCase()}</span>` : ''}${g.given ? `<span>${nm(g.sits)} gave you ${cardName(g.given)}</span>` : ''}</div>`;
     const need = E.toThrow(g), n = need - picks.length, hand = g.hands[ME];
     if (callStep) {
@@ -386,8 +387,9 @@ function middle() {
   return `<div class="panel"><h2>${title}</h2>
     <p>${nm(r.bidder)} ${r.moon ? 'shot the moon' : `bid ${r.bid}`} in ${NAME[r.trump].toLowerCase()}${call() ? `, called ${cardName(r.called)}` : ''} and ${r.moon ? (r.made ? 'took every hand' : 'lost at least one hand') : `took ${took}`}${call() ? (r.alone ? ' alone' : ` with ${nm(r.partner)}`) : ''}.${call() ? ` The other ${r.alone ? 'three' : 'two'} took ${r.got[1 - b]}.` : ''}${g.early ? ` The game ends early because first and last are ${Math.max(...g.scores) - Math.min(...g.scores)} points apart.` : ''}</p>
     <table><thead><tr><th>${call() ? 'Player' : 'Side'}</th>${call() ? '' : '<th>Took</th>'}<th>Change</th><th>Score</th></tr></thead><tbody>${rows.map(t => `<tr><td>${call() ? nm(t) : team(t)}${call() && t === r.bidder ? ' (bidder)' : call() && t === r.partner ? ' (partner)' : ''}</td>${call() ? '' : `<td>${r.got[t]}</td>`}<td>${sg(r.change[t])}</td><td><strong>${neg(g.scores[t])}</strong></td></tr>`).join('')}</tbody></table>
+    ${chanceText()}
     <div><p style="margin-bottom:6px">Thrown out: ${thrownPts()} points${g.cfg.kittyTo === 'last' ? ', which went with the last hand' : ''}</p><div class="row" style="gap:5px">${sorted(g.discards).map(c => card(c, { cls: 'mini' })).join('')}</div></div>
-    <div class="row"><button class="btn" id="rev">See every hand</button><button class="btn" id="revOther" ${lost().length || (g.claim && T[g.claim.seat] !== b) ? '' : 'disabled'}>See the hands ${midTeam(1 - b)} took</button>${over ? (!net ? '<button class="btn go" id="again">New game</button>' : '<button class="btn go" id="bRoom">Back to the room</button>') : nextBtn('Next round')}</div></div>`;
+    <div class="row"><button class="btn" id="seeKitty">See the kitty</button><button class="btn" id="rev">See every hand</button><button class="btn" id="revOther" ${lost().length || (g.claim && T[g.claim.seat] !== b) ? '' : 'disabled'}>See the hands ${midTeam(1 - b)} took</button>${over ? (!net ? '<button class="btn go" id="again">New game</button>' : '<button class="btn go" id="bRoom">Back to the room</button>') : nextBtn('Next round')}</div></div>`;
 }
 
 // Online, the next cards are dealt once everyone at the table has pressed this.
@@ -431,7 +433,7 @@ function go() {
   if (!net) while (g.phase === 'redeal' && g.turn !== ME) g = E.act(g, g.turn, E.bot(E.view(g, g.turn), set.levels[g.turn]));
   if (g.phase === 'bid' && myTurn()) amount = Math.min(E.maxBid(g), g.high ? E.minBid(g) : E.usualBid(g));
   if (!net) for (const i of [1, 2, 3]) g.hands[i] = E.tidy(g.hands[i], E.habit(plain(i), set.levels[i]));
-  render(); save(); consider();
+  keepRecord(); render(); save(); consider(); workOut();
   const flight = fresh ? fly() : 0;
   if (hold === 'claim' || (hold === true && peek !== null)) return;   // the table waits until the last hand is put back
   if (hold === 'kitty') { timer = setTimeout(unhold, g.cfg.kittySeconds * 1000); return; }
@@ -502,7 +504,7 @@ function sheet() {
   const n = g.scores.length, lead = Math.max(...g.scores), gap = lead - Math.min(...g.scores);
   const goal = `<p>First to ${g.cfg.target} points wins.${g.cfg.mustTake ? ' You must take the bid in that round to win.' : ''}${g.cfg.spread ? ` It also ends if first and last are ${g.cfg.spreadBy || 1000} points apart. They are ${gap} apart now.` : ''}</p>`;
   $('sheet').innerHTML = goal + (g.history.length ? `<div class="scroll"><table><thead><tr><th>Bid</th>${g.scores.map((_, t) => `<th>${n === 4 ? nm(t) : team(t)}</th>`).join('')}</tr></thead><tbody>${g.history.map(h => `<tr><td>${nm(h.bidder)} ${h.moon ? 'moon' : h.bid}${h.alone ? ' alone' : h.partner !== undefined ? ` with ${nm(h.partner)}` : ''}, ${h.made ? 'made it' : 'went down'}</td>${h.scores.map((x, t) => `<td>${neg(x)}<br><span class="note">${h.change[t] < 0 ? '−' : '+'}${Math.abs(h.change[t])}</span></td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '<p>No rounds finished yet. Each round will be listed here with its bid and the running score.</p>');
-  $('dSheet').showModal();
+  drawRecord(); $('dSheet').showModal();
 }
 function review(other) {
   const T = E.teams(g), b = T[g.high.seat], end = E.handSize(g.cfg) - 1, mine = g.claim && (!other || T[g.claim.seat] !== b);
@@ -510,6 +512,14 @@ function review(other) {
   $('review').innerHTML = g.tricks.map((k, i) => other && T[k.winner] === b ? '' : `<div class="rev"><span>${does(k.winner, 'took', 'took')} ${E.sum(k.plays.map(p => p.card)) + (i === end ? E.lastPoints(g.cfg, thrownPts()) : 0)}</span>${k.plays.map(p => card(p.card, { cls: 'mini' + (p.seat === k.winner ? ' win' : '') })).join('')}</div>`).join('')
     + (mine ? `<div class="rev" style="flex-wrap:wrap"><span style="flex:1 0 100%">${does(g.claim.seat, 'took', 'took')} the rest: ${restPts()}</span>${g.claim.hands.flat().map(c => card(c, { cls: 'mini' })).join('')}</div>` : '')
     + `<p class="note">Cards are in the order played.${E.lastPoints(g.cfg, thrownPts()) ? ` The last hand includes ${[g.cfg.lastHand && 'its 20 points', g.cfg.kittyTo === 'last' && `the kitty's ${thrownPts()}`].filter(Boolean).join(' and ')}.` : ''}</p>`;
+  $('dReview').showModal();
+}
+// The five cards that were in the kitty, and what the bidder did with them.
+function kittyCards() {
+  const out = sorted(g.kitty.filter(c => g.discards.includes(c))), kept = sorted(g.kitty.filter(c => !g.discards.includes(c)));
+  const part = (title, cs) => cs.length ? `<h3>${title}</h3><div class="row" style="gap:5px;justify-content:start">${cs.map(c => card(c, { cls: 'mini' })).join('')}</div>` : '';
+  $('hV').textContent = 'The kitty';
+  $('review').innerHTML = `<p>${does(g.high.seat, 'picked', 'picked')} up these five cards, worth ${E.sum(g.kitty)} points.</p>${part('Kept', kept)}${part('Thrown out', out)}`;
   $('dReview').showModal();
 }
 function arrange(hand) { if (watching()) return; g = E.act(g, ME, { type: 'arrange', hand }); net?.line.send({ t: 'move', move: { type: 'arrange', hand } }); renderHand(); save(); }
@@ -704,10 +714,10 @@ document.addEventListener('click', e => {
     start() { choose({ type: 'trump', trump: color, discards: picks, ...(call() ? { call: called } : {}) }); },
     toCall() { callStep = true; callTab = callTab || color; if (called && picks.includes(called)) called = null; note = ''; render(); }, back() { callStep = false; render(); },
     keep() { choose({ type: 'redeal', yes: false }); }, redeal() { choose({ type: 'redeal', yes: true }); },
-    next: nextRound, again: newGame, hint, skip: unhold, org: organize, claim() { move(ME, { type: 'claim' }); }, rev() { review(false); }, revOther() { review(true); }, putBack() { if (net) { net.line.send({ t: 'peek', on: false }); return; } peek = null; if (hold === true) go(); else render(); }, last() { if (net) { net.line.send({ t: 'peek', on: true, at: lastAt() }); return; } peek = lastAt(); render(); },
+    next: nextRound, again: newGame, hint, skip: unhold, org: organize, claim() { move(ME, { type: 'claim' }); }, rev() { review(false); }, seeKitty: kittyCards, revOther() { review(true); }, putBack() { if (net) { net.line.send({ t: 'peek', on: false }); return; } peek = null; if (hold === true) go(); else render(); }, last() { if (net) { net.line.send({ t: 'peek', on: true, at: lastAt() }); return; } peek = lastAt(); render(); },
     check() { choose({ type: 'check' }); }, askMoon() { moonAsk = true; render(); }, noMoon() { moonAsk = false; render(); }, moon() { choose({ type: 'moon' }); },
     askTrump() { choose({ type: 'ask' }); }, tellColor() { choose({ type: 'color', trump: color }); },
-    showIt() { choose({ type: 'show', card: one }); }, giveIt() { choose({ type: 'give', card: one }); }, bSheet: sheet,
+    clearRecord() { wipeRecord(b); }, showIt() { choose({ type: 'show', card: one }); }, giveIt() { choose({ type: 'give', card: one }); }, bSheet: sheet,
     bRules() { $('rules').innerHTML = rulesText(); $('dRules').showModal(); },
     bSet() { setup = !started(); fill(); $('dSet').showModal(); },
     bNew() { if (!setup) { setup = true; lock(); $('sTarget').focus(); return; } setup = false; readGame(); $('dSet').close(); newGame(); },
@@ -830,6 +840,102 @@ $('dSet').addEventListener('close', () => {
   }
   setup = false;
 });
+
+/* ---------- wins and losses ----------
+   Kept on this device. Each finished round is counted once, and practice games are not counted. */
+const NO_STATS = () => ({ since: Date.now(), seen: {}, games: { set: [0, 0], call: [0, 0] }, online: [0, 0], rounds: 0, bids: 0, made: 0, took: 0, moons: [0, 0], best: 0, streak: 0, longest: 0 });
+let stats = NO_STATS();
+try { stats = { ...stats, ...JSON.parse(localStorage.getItem('roost-stats')) }; } catch {}
+const saveStats = () => { try { localStorage.setItem('roost-stats', JSON.stringify(stats)); } catch {} };
+const ended = () => !!g.result && ['roundOver', 'gameOver'].includes(g.phase);
+function keepRecord() {
+  if (train || watching() || !ended()) return;
+  // The same finished round can come up again, after a reload for example.
+  const where = net ? 'online' : 'alone', key = `${net ? net.code : ''}|${g.round}|${JSON.stringify(g.history[g.history.length - 1])}`;
+  if (stats.seen[where] === key) return;
+  stats.seen[where] = key;
+  const r = g.result; stats.rounds++;
+  if (r.bidder === ME) {
+    stats.bids++; if (r.made) stats.made++;
+    if (r.moon) stats.moons[r.made ? 0 : 1]++; else { stats.took += r.got[E.teams(g)[ME]]; if (r.made) stats.best = Math.max(stats.best, r.bid); }
+  }
+  if (g.phase === 'gameOver') {
+    const won = (g.winners || [g.winner]).includes(ME), i = won ? 0 : 1;      // you are seat 0, and on side 0
+    stats.games[call() ? 'call' : 'set'][i]++; if (net) stats.online[i]++;
+    stats.streak = won ? stats.streak + 1 : 0; stats.longest = Math.max(stats.longest, stats.streak);
+  }
+  saveStats();
+}
+function drawRecord() {
+  const s = stats, sum2 = a => a[0] + a[1], pc = (a, b) => b ? `${Math.round(100 * a / b)}%` : '', all = [s.games.set[0] + s.games.call[0], s.games.set[1] + s.games.call[1]];
+  const row = (name, a) => sum2(a) ? `<tr><td>${name}</td><td>${a[0]}</td><td>${a[1]}</td><td>${pc(a[0], sum2(a))}</td></tr>` : '', normal = s.bids - sum2(s.moons);
+  const line = (a, b) => `<tr><td>${a}</td><td>${b}</td></tr>`;
+  $('record').innerHTML = `<h3>Your record</h3>` + (!s.rounds ? '<p>Your wins and losses will be kept here once you finish a round.</p>' :
+    (sum2(all) ? `<table><thead><tr><th>Games</th><th>Won</th><th>Lost</th><th>Win rate</th></tr></thead><tbody>${row('All games', all)}${s.games.set.some(Boolean) && s.games.call.some(Boolean) ? row('Set partners', s.games.set) + row('Call partner', s.games.call) : ''}${sum2(s.online) !== sum2(all) ? row('Online', s.online) : ''}</tbody></table>` : '<p>No finished games yet.</p>')
+    + `<table style="margin-top:10px"><tbody>${line('Rounds played', s.rounds)}${line('Bids you took', s.bids)}${s.bids ? line('Bids you made', `${s.made} (${pc(s.made, s.bids)})`) : ''}${normal ? line('Points you took per bid', Math.round(s.took / normal)) : ''}${s.best ? line('Highest bid you made', s.best) : ''}${sum2(s.moons) ? line('Shot the moon', `${s.moons[0]} of ${sum2(s.moons)}`) : ''}${s.longest > 1 ? line('Most wins in a row', s.longest) : ''}</tbody></table>
+    <p class="note">Kept on this device since ${new Date(s.since).toLocaleDateString()}. Practice games and games you don’t finish aren’t counted as wins or losses.</p><button class="btn" id="clearRecord">Clear my record</button>`);
+}
+let clearing = 0;
+function wipeRecord(b) {
+  if (Date.now() - clearing > 4000) { clearing = Date.now(); b.textContent = 'Clear it for good?'; setTimeout(() => { if (b.isConnected) b.textContent = 'Clear my record'; }, 4000); return; }
+  clearing = 0; stats = { ...NO_STATS(), seen: stats.seen }; saveStats(); drawRecord();
+}
+
+/* ---------- the chance of making it ----------
+   Worked out by playing the round many times over, a few cards at a time so the page never stops. */
+let chance = null, work = 0;
+// Never says 0 or 100%, because a few hundred tries can't prove it.
+const asPercent = x => { const p = Math.round(100 * x); return p >= 99 ? 'over 98%' : p <= 1 ? 'under 2%' : p + '%'; }, percent = f => asPercent(f.made / f.runs);
+function grind(jobs, runs, key, seen) {
+  const mine = ++work;
+  let early = false;                                      // a first answer soon, then the finished one
+  const turn = () => {
+    if (mine !== work) return;
+    const until = performance.now() + 7;
+    try { while (performance.now() < until) { const j = jobs.find(x => x.runs < runs); if (!j) break; j(); } } catch { return; }
+    const done = !jobs.some(x => x.runs < runs);
+    if (done || (!early && jobs.every(x => x.runs >= 40))) { early = true; seen(done); }
+    if (!done) setTimeout(turn, 4);
+  };
+  setTimeout(turn, 0);
+}
+const oddsKey = () => `${net?.code}|${g.round}|${g.phase}|${g.tricks.length}|${g.trick.length}|${g.trump}`;
+function workOut() {
+  if (watching()) {                                       // spectators: from every hand, as the round goes on
+    if (ended()) { chance = { key: oddsKey(), round: g.round, now: g.result.made ? 1 : 0, sure: true }; work++; showOdds(); return; }
+    if (!g.high || !['kitty', 'ask', 'show', 'give', 'play'].includes(g.phase) || g.turn === null) { chance = null; work++; return; }
+    const key = oddsKey(); if (chance?.key === key) return;
+    const before = chance?.round === g.round && g.phase === 'play' ? chance.now ?? chance.old : null, sure = E.settled(g);
+    chance = { key, round: g.round, old: before, now: null };
+    if (sure !== null) { chance.now = sure ? 1 : 0; chance.sure = true; work++; showOdds(); return; }
+    const at = chance, f = E.liveOdds(g);
+    grind([f], 150, key, () => { if (chance === at) { at.now = f.made / f.runs; showOdds(); } });
+    return;
+  }
+  if (!ended() || g.result.bidder !== ME || train) { if (chance) { chance = null; work++; } return; }
+  // After taking the bid: from your own cards alone, as you bid and again after the kitty.
+  const key = `mine|${g.round}|${g.history.length}|${JSON.stringify(g.result)}`; if (chance?.key === key) return;
+  const mine = [...g.tricks.flatMap(k => k.plays).filter(p => p.seat === ME).map(p => p.card), ...(g.claim ? g.claim.hands[ME] : [])];
+  const first = [...mine, ...g.discards].filter(c => !g.kitty.includes(c) && c !== g.given), base = { cfg: g.cfg, amount: g.result.bid, moon: !!g.result.moon };
+  const jobs = [E.handOdds({ ...base, hand: first, before: true }), E.handOdds({ ...base, hand: mine, discards: g.discards, trump: g.trump, called: g.called })], at = chance = { key, now: null };
+  grind(jobs, 100, key, done => { if (chance === at && done) { at.text = jobs.map(percent); at.now = 1; const el = $('chance'); if (el) el.outerHTML = chanceText(); } });
+}
+function chanceText() {
+  if (!g.result || g.result.bidder !== ME || train || watching()) return '';
+  const t = chance?.text;
+  return `<p id="chance">${t ? `From your own cards, your chance of ${g.result.moon ? 'making the moon' : `making ${g.result.bid}`} was <strong>${t[0]}</strong> when you bid and <strong>${t[1]}</strong> after the kitty.` : 'Working out what your chances were.'}</p>`;
+}
+function oddsLine() {
+  if (!watching() || !g.high) return '';
+  const c = chance?.round === g.round ? chance : null, v = c ? c.now ?? c.old : null, who = call() ? nm(g.high.seat) : team(E.teams(g)[g.high.seat]);
+  const label = c?.sure ? (c.now ? `${who} made it` : `${who} can’t make it`) : `Chance of making ${g.moon ? 'the moon' : g.high.amount}: ${v === null ? 'working it out' : asPercent(v)}`;
+  return `<div class="odds" id="odds"><span>${label}</span><i style="--w:${Math.round(100 * (v ?? 0))}%"></i></div>`;
+}
+function showOdds() {
+  const el = $('odds'); if (!el) return;
+  const t = document.createElement('div'); t.innerHTML = oddsLine();
+  el.querySelector('span').textContent = t.querySelector('span').textContent; el.querySelector('i').style.cssText = t.querySelector('i').style.cssText;
+}
 
 /* ---------- online ----------
    net is set while in a room. The server keeps the game and sends each person what they may see.

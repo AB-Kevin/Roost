@@ -1019,6 +1019,55 @@
     return v.phase === 'bid' ? botBid(v, level, rnd, style) : v.phase === 'kitty' ? botKitty(v, level, rnd) : level > 2 && canClaim(v) ? { type: 'claim' } : botPlay(v, level, rnd);
   }
 
-  const api = { STYLES, canAsk, longColor, askOrNot, longest, share, MOON, canMoon, toThrow, moonChance, bestGive, bestShow, canCheck, bidFor, TUNE, think, tryPlans, estimate, outOf, usualBid, weights, deckOf, handSize, SHORT_DECK, maxBid, lastPoints, poor, WC, calls, teams, partner, shown, half, isCall, deals, NO_ORDER, OPEN_MIND, LEVELS, canClaim, habit, tidy, exposed, imagine, COLORS, DECK, DEFAULTS, W, points, suit, rank, sum, next, legal, winning, newGame, act, minBid, taken, view, bot, features, value, bestColor, botKitty, shuffle };
+  /* ---------- the chance of making a bid ---------- */
+
+  /* Both of these play the round out many times over, with every player a bot that knows only its own cards.
+     They return a function that plays one more card each time it is called; read .made and .runs as it goes. */
+  function trials(deal, rnd, samples) {
+    let x = null;
+    const step = () => {
+      if (!x) x = deal();
+      const v = view(x, x.turn);
+      x = act(x, x.turn, x.phase === 'play' ? botPlay(v, 4, rnd, samples) : bot(v, 3, rnd));
+      if (x.turn === null) { step.runs++; if (x.result.made) step.made++; x = null; }
+    };
+    step.runs = step.made = 0;
+    return step;
+  }
+
+  // The chance from here with every hand face up, for people watching.
+  const liveOdds = (g, rnd = Math.random, samples = 6) => { const now = JSON.stringify({ ...g, history: [], reads: null }); return trials(() => JSON.parse(now), rnd, samples); };
+
+  /* The chance with these cards if everyone else's were dealt at random. Nothing is assumed about
+     the others, not even from their bids.
+     before: h.hand is what they bid on, so the kitty is random too and trump is still to be picked.
+     Otherwise it is the hand they played, with what they threw out and named. */
+  function handOdds(h, rnd = Math.random, samples = 6) {
+    const { cfg, moon } = h, H = handSize(cfg), set = !isCall({ cfg }), base = {
+      cfg: { ...cfg, moon: 'off' }, scores: set ? [0, 0] : [0, 0, 0, 0], history: [], round: 1, dealer: 3, reads: null, sly: null, turn: 0, bids: [{ seat: 0, amount: h.amount }], passed: [false, true, true, true], checked: [false, false, false, false],
+      high: { seat: 0, amount: h.amount, moon: !!moon }, trump: null, called: null, asked: null, moon: !!moon, sits: null, shown: null, given: null, laid: [], discards: [], trick: [], tricks: [], result: null
+    };
+    return trials(() => {
+      const o = shuffle(deckOf(cfg).filter(c => !h.hand.includes(c) && !(h.discards || []).includes(c)), rnd), hands = [h.hand.slice(), o.slice(0, H), o.slice(H, 2 * H), o.slice(2 * H, 3 * H)], kitty = o.slice(3 * H);
+      if (!h.before) {
+        const away = moon && set;                         // the partner gave a card, and laid down the other nine
+        return { ...base, phase: 'play', kitty: [], hands: away ? [hands[0], hands[1], [], o.slice(H, 2 * H)] : hands, laid: away ? o.slice(2 * H) : [], sits: away ? 2 : null, discards: h.discards.slice(), trump: h.trump, called: h.called || null };
+      }
+      if (moon && set) return { ...base, phase: 'show', kitty, hands };
+      hands[0].push(...kitty);
+      return { ...base, phase: 'kitty', kitty, hands };
+    }, rnd, samples);
+  }
+  // What is already certain: true, false, or null if it is still open.
+  function settled(g) {
+    if (!g.high || g.phase !== 'play') return null;
+    const T = teams(g), b = T[g.high.seat];
+    if (g.moon) return g.tricks.some(k => T[k.winner] !== b) ? false : null;
+    if (T.includes(null)) return null;
+    const got = taken(g), all = 180 + g.cfg.lastHand;
+    return got[b] >= g.high.amount ? true : all - got[1 - b] < g.high.amount ? false : null;
+  }
+
+  const api = { handOdds, liveOdds, settled, STYLES, canAsk, longColor, askOrNot, longest, share, MOON, canMoon, toThrow, moonChance, bestGive, bestShow, canCheck, bidFor, TUNE, think, tryPlans, estimate, outOf, usualBid, weights, deckOf, handSize, SHORT_DECK, maxBid, lastPoints, poor, WC, calls, teams, partner, shown, half, isCall, deals, NO_ORDER, OPEN_MIND, LEVELS, canClaim, habit, tidy, exposed, imagine, COLORS, DECK, DEFAULTS, W, points, suit, rank, sum, next, legal, winning, newGame, act, minBid, taken, view, bot, features, value, bestColor, botKitty, shuffle };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Roost = api;
 })(typeof self !== 'undefined' ? self : this);

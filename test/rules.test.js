@@ -143,3 +143,4 @@ runCall(25,[3,3,3,3]);runCall(15,[3,3,3,3],{spread:true});runCall(1,[5,5,5,5]);r
 run(30,[3,3]);run(1,[5,5]);console.log('all rules pass')
 
 require('./lead.test.js');
+require('./odds.test.js');

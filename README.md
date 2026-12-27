@@ -7,6 +7,7 @@ A bidding card game for four, played with four colors of cards and one wild Bird
 - Set partners, or call a card and find out who your partner is as you play
 - House rules for the kitty, redeals, checking, shooting the moon, point spreads, a shorter deck and more
 - A skill and a bidding slider for each computer player
+- Your wins and losses, and after each bid you take, what your chances were
 - Training mode: a tutorial, then a coach that explains every move
 - Tables, card designs and colors to choose from
 
